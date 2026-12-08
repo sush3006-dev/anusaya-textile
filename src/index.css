@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root {
+  --color-1: #FBF4EC;
+  --color-2: #420810;
+  --color-2-deep: #240307;
+  --color-3: #D8A955;
+  --color-3-bright: #F3D998;
+  --color-3-deep: #A97B2F;
+  --color-surface-soft: #F3E7D8;
+  --color-card: #FFFDF9;
+  --color-text-primary: #2B1014;
+  --color-text-muted: #6E4E52;
+}
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-ivory: #FBF4EC;
+  --color-maroon: #420810;
+  --color-zari: #D8A955;
+  --color-sand: #F3E7D8;
+  --color-espresso: #2B1014;
+  --color-muted: #6E4E52;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-1);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-1);
+    color: var(--color-text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-3);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Burnished Metallic Gold Gradient Surface (Buttons, Ribbons, Accents) */
+.bg-royal-gold {
+  background-image: linear-gradient(135deg, #F3D998 0%, #D9A952 48%, #B68332 100%);
+}
+
+.bg-royal-gold:hover {
+  background-image: linear-gradient(135deg, #FAE4AD 0%, #E2B560 48%, #C3903C 100%);
+}
+
+/* Deep Velvet Maroon Backdrop Gradient */
+.bg-velvet-maroon {
+  background-image: radial-gradient(circle at 68% 42%, #63111C 0%, #3E0710 52%, #230307 100%);
+}
+
+/* Luminous Metallic Gold Text for Dark Velvet Surfaces */
+@keyframes goldSilkShimmer {
+  0% {
+    background-position: -150% center;
+  }
+  100% {
+    background-position: 250% center;
+  }
+}
+
+.royal-gold-text {
+  background-image: linear-gradient(
+    110deg,
+    #D6A54F 0%,
+    #F7E2AA 28%,
+    #E2B45C 52%,
+    #F9E8B8 74%,
+    #C7943E 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldSilkShimmer 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Subtle Cream Damask Ambient Pattern */
+.bg-cream-royal {
+  background-color: #FBF4EC;
+  background-image: radial-gradient(rgba(216, 169, 85, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Hide scrollbars cleanly on horizontal swipe strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .royal-gold-text {
+    animation: none;
+    background-size: 100% auto;
+  }
+}

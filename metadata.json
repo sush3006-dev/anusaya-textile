@@ -1,0 +1,6 @@
+{
+  "name": "Anusaya Textile",
+  "description": "Luxury Indian heritage handloom sarees — Kanjivaram, Banarasi, Paithani, and artisanal weaves crafted for timeless draping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
