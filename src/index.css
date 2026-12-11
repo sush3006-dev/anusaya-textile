@@ -27,6 +27,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 76px;
     background-color: var(--color-1);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
@@ -100,6 +101,29 @@
   background-size: 26px 26px;
 }
 
+/* Periodic Diagonal Liquid-Gold Zari Sheen for Arch Cards */
+@keyframes zariAmbientSweep {
+  0% {
+    transform: translateX(-140%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  32% {
+    transform: translateX(140%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(140%);
+    opacity: 0;
+  }
+}
+
+.zari-ambient-sweep {
+  animation: zariAmbientSweep 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 /* Hide scrollbars cleanly on horizontal swipe strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -116,5 +140,9 @@
   .royal-gold-text {
     animation: none;
     background-size: 100% auto;
+  }
+  .zari-ambient-sweep {
+    animation: none;
+    opacity: 0;
   }
 }

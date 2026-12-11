@@ -179,7 +179,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35, ease: LUXURY_EASE }}
-      className="bg-cream-royal w-full pb-24"
+      className="bg-cream-royal w-full pt-16 lg:pt-[72px] pb-24"
     >
       {/* Crisp Editorial Breadcrumb Bar */}
       <div className="border-b border-[#DFC597] bg-[#FFFDF9]/85">

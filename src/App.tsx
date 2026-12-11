@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { catalogSarees } from './data/mockData';
+import type { MoodSlug } from './data/tryTheLookData';
 import type { CartItem } from './types/store';
 import { Header, type NavCategory } from './components/sections/Header';
 import { HeroBanner } from './components/sections/HeroBanner';
+import { SixMoodsSection } from './components/sections/SixMoodsSection';
 import { SignatureRailSection } from './components/sections/SignatureRailSection';
 import { PickASilkSection } from './components/sections/PickASilkSection';
 import { WeaveAndShadeSection } from './components/sections/WeaveAndShadeSection';
@@ -27,6 +29,8 @@ const WISHLIST_STORAGE_KEY = 'anusaya_wishlist_v1';
 export default function App() {
   const [view, setView] = useState<ActiveView>({ mode: 'home' });
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeMood, setActiveMood] = useState<MoodSlug>('wedding-edit');
+  const [moodTransitionTick, setMoodTransitionTick] = useState(0);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
@@ -120,6 +124,12 @@ export default function App() {
     scrollToElement('collection-catalog');
   };
 
+  const handleSelectMood = (slug: MoodSlug) => {
+    setActiveMood(slug);
+    setMoodTransitionTick((tick) => tick + 1);
+    scrollToElement('try-the-look');
+  };
+
   const handleAddToCart = (newItem: CartItem, openCheckout = false) => {
     setCartItems((prev) => {
       const existing = prev.find((i) => i.id === newItem.id);
@@ -131,6 +141,27 @@ export default function App() {
       return [...prev, newItem];
     });
     setStartCheckout(openCheckout);
+    setCartOpen(true);
+  };
+
+  const handleAddMultipleToCart = (newItems: CartItem[]) => {
+    if (newItems.length === 0) return;
+    setCartItems((prev) => {
+      const updated = [...prev];
+      for (const item of newItems) {
+        const idx = updated.findIndex((i) => i.id === item.id);
+        if (idx >= 0) {
+          updated[idx] = {
+            ...updated[idx],
+            quantity: updated[idx].quantity + item.quantity,
+          };
+        } else {
+          updated.push(item);
+        }
+      }
+      return updated;
+    });
+    setStartCheckout(false);
     setCartOpen(true);
   };
 
@@ -159,11 +190,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#FBF4EC] text-[#2B1014]">
-        {/* Section 1: Header & Deep-Maroon Utility Strip */}
+        {/* Section 1: Transparent Overlay Navbar */}
         <Header
           activeCategory={activeCategory}
           cartCount={cartCount}
           wishlistCount={wishlistIds.length}
+          forceSolid={view.mode === 'pdp'}
           onLogoClick={handleGoHome}
           onSelectCategory={handleSelectNavCategory}
           onOpenSearch={() => setSearchOpen(true)}
@@ -193,6 +225,21 @@ export default function App() {
                 onWatchDrapeClick={() => scrollToElement('feel-the-drape')}
               />
 
+              {/* Section 2B: Six Moods. Timeless Drapes. Palace Archways */}
+              <SixMoodsSection
+                activeMoodSlug={activeMood}
+                onSelectMood={handleSelectMood}
+                onSelectMoodCategory={handleSelectWeaveCard}
+              />
+
+              {/* Section 2C: Single Dynamic "Try the Look" Showcase */}
+              <TryTheLookSection
+                activeMood={activeMood}
+                transitionTick={moodTransitionTick}
+                onAddItemsToCart={handleAddMultipleToCart}
+                onChangeMoodClick={() => scrollToElement('six-moods')}
+              />
+
               {/* Section 3: Circular Collections + New Arrivals Cards + Brass Rail */}
               <SignatureRailSection
                 activeCategory={activeCategory}
@@ -215,12 +262,6 @@ export default function App() {
 
               {/* Section 7: "Feel the Drape" Live 9:16 Showcase */}
               <FeelTheDrapeSection onOpenProduct={handleOpenProduct} />
-
-              {/* Section 8: "Try the Look" Styled Breakdown */}
-              <TryTheLookSection
-                onAddToCart={(item) => handleAddToCart(item, false)}
-                onOpenProduct={handleOpenProduct}
-              />
             </>
           )}
 
