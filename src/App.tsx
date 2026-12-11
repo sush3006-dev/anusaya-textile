@@ -130,6 +130,11 @@ export default function App() {
     scrollToElement('try-the-look');
   };
 
+  const handleInlineSwitchMood = (slug: MoodSlug) => {
+    setActiveMood(slug);
+    setMoodTransitionTick((tick) => tick + 1);
+  };
+
   const handleAddToCart = (newItem: CartItem, openCheckout = false) => {
     setCartItems((prev) => {
       const existing = prev.find((i) => i.id === newItem.id);
@@ -144,7 +149,7 @@ export default function App() {
     setCartOpen(true);
   };
 
-  const handleAddMultipleToCart = (newItems: CartItem[]) => {
+  const handleAddMultipleToCart = (newItems: CartItem[], openDrawer = false) => {
     if (newItems.length === 0) return;
     setCartItems((prev) => {
       const updated = [...prev];
@@ -162,7 +167,9 @@ export default function App() {
       return updated;
     });
     setStartCheckout(false);
-    setCartOpen(true);
+    if (openDrawer) {
+      setCartOpen(true);
+    }
   };
 
   const handleUpdateQuantity = (id: string, delta: number) => {
@@ -177,6 +184,12 @@ export default function App() {
 
   const handleRemoveCartItem = (id: string) => {
     setCartItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleRemoveMultipleFromCart = (ids: string[]) => {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    setCartItems((prev) => prev.filter((item) => !idSet.has(item.id)));
   };
 
   const handleToggleWishlist = (catalogId: string) => {
@@ -236,7 +249,14 @@ export default function App() {
               <TryTheLookSection
                 activeMood={activeMood}
                 transitionTick={moodTransitionTick}
+                cartItems={cartItems}
+                onSelectMood={handleInlineSwitchMood}
                 onAddItemsToCart={handleAddMultipleToCart}
+                onRemoveItemsFromCart={handleRemoveMultipleFromCart}
+                onOpenCart={() => {
+                  setStartCheckout(false);
+                  setCartOpen(true);
+                }}
                 onChangeMoodClick={() => scrollToElement('six-moods')}
               />
 
