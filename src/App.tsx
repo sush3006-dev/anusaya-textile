@@ -12,6 +12,7 @@ import { WeaveAndShadeSection } from './components/sections/WeaveAndShadeSection
 import { BridalEditSection } from './components/sections/BridalEditSection';
 import { FeelTheDrapeSection } from './components/sections/FeelTheDrapeSection';
 import { TryTheLookSection } from './components/sections/TryTheLookSection';
+import { OurCollectionSection } from './components/sections/OurCollectionSection';
 import { ReviewsAndFooterSection } from './components/sections/ReviewsAndFooterSection';
 import { ProductDetailPage } from './components/pdp/ProductDetailPage';
 import { CartDrawer } from './components/overlays/CartDrawer';
@@ -30,6 +31,7 @@ export default function App() {
   const [view, setView] = useState<ActiveView>({ mode: 'home' });
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [activeMood, setActiveMood] = useState<MoodSlug>('wedding-edit');
+  const [targetLookIndex, setTargetLookIndex] = useState(0);
   const [moodTransitionTick, setMoodTransitionTick] = useState(0);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -126,13 +128,23 @@ export default function App() {
 
   const handleSelectMood = (slug: MoodSlug) => {
     setActiveMood(slug);
+    setTargetLookIndex(0);
     setMoodTransitionTick((tick) => tick + 1);
     scrollToElement('try-the-look');
   };
 
   const handleInlineSwitchMood = (slug: MoodSlug) => {
     setActiveMood(slug);
+    setTargetLookIndex(0);
     setMoodTransitionTick((tick) => tick + 1);
+  };
+
+  const handleTryLookFromCatalog = (moodSlug: MoodSlug, lookIndex: number) => {
+    setView({ mode: 'home' });
+    setActiveMood(moodSlug);
+    setTargetLookIndex(lookIndex);
+    setMoodTransitionTick((tick) => tick + 1);
+    scrollToElement('try-the-look');
   };
 
   const handleAddToCart = (newItem: CartItem, openCheckout = false) => {
@@ -248,6 +260,7 @@ export default function App() {
               {/* Section 2C: Single Dynamic "Try the Look" Showcase */}
               <TryTheLookSection
                 activeMood={activeMood}
+                initialLookIndex={targetLookIndex}
                 transitionTick={moodTransitionTick}
                 cartItems={cartItems}
                 onSelectMood={handleInlineSwitchMood}
@@ -260,15 +273,22 @@ export default function App() {
                 onChangeMoodClick={() => scrollToElement('six-moods')}
               />
 
-              {/* Section 3: Circular Collections + New Arrivals Cards + Brass Rail */}
-              <SignatureRailSection
+              {/* Section 2D: Complete 50-Saree "Our Collection" Catalog Grid */}
+              <OurCollectionSection
                 activeCategory={activeCategory}
+                cartItems={cartItems}
                 wishlistIds={wishlistIds}
-                onClearCategory={() => setActiveCategory(null)}
-                onSelectCategory={(cat) => setActiveCategory(cat)}
+                onTryLook={handleTryLookFromCatalog}
+                onToggleWishlist={handleToggleWishlist}
+                onAddItemsToCart={handleAddMultipleToCart}
+                onRemoveItemsFromCart={handleRemoveMultipleFromCart}
+              />
+
+              {/* Section 3: Interactive "On the Brass Rail" Signature Rack */}
+              <SignatureRailSection
+                wishlistIds={wishlistIds}
                 onOpenProduct={handleOpenProduct}
                 onToggleWishlist={handleToggleWishlist}
-                onQuickAddToCart={(item) => handleAddToCart(item, false)}
               />
 
               {/* Section 4: "Pick a Silk" 5 Expanding Weave Cards */}
@@ -312,6 +332,7 @@ export default function App() {
           onClose={() => setWishlistOpen(false)}
           onRemove={handleToggleWishlist}
           onSelectProduct={handleOpenProduct}
+          onTryLook={handleTryLookFromCatalog}
         />
 
         <AccountModal

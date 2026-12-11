@@ -2,15 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
 import {
   ArrowLeft,
-  ArrowUp,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Gift,
   RotateCw,
   ShoppingBag,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { formatINR } from '../../data/mockData';
@@ -26,6 +23,7 @@ import { AnusayaLuxuryBag, SilkGiftBoxVisual } from './AnusayaLuxuryBag';
 
 interface TryTheLookSectionProps {
   activeMood: MoodSlug;
+  initialLookIndex?: number;
   transitionTick: number;
   cartItems: CartItem[];
   onSelectMood: (slug: MoodSlug) => void;
@@ -144,20 +142,19 @@ const CutoutFigure: React.FC<CutoutFigureProps> = ({
 
 export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
   activeMood,
+  initialLookIndex = 0,
   transitionTick,
   cartItems,
-  onSelectMood,
+  onSelectMood: _onSelectMood,
   onAddItemsToCart,
   onRemoveItemsFromCart,
   onOpenCart,
-  onChangeMoodClick,
+  onChangeMoodClick: _onChangeMoodClick,
 }) => {
   const [activeLookIndex, setActiveLookIndex] = useState(0);
   const [inspecting, setInspecting] = useState(false);
   const [activeHotspot, setActiveHotspot] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [moodMenuOpen, setMoodMenuOpen] = useState(false);
-  const moodMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Per-look quick options
   const [sareeDrapeOption, setSareeDrapeOption] = useState<'Classic 6m' | 'Pre-Draped'>('Classic 6m');
@@ -215,18 +212,18 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
     };
   }, []);
 
-  // Reset carousel to Look #1 & close inspector when mood changes
+  // Reset or deep-link carousel index & close inspector when mood/target updates
   useEffect(() => {
-    setActiveLookIndex(0);
+    const safeIndex = Math.max(0, Math.min(looks.length - 1, initialLookIndex));
+    setActiveLookIndex(safeIndex);
     setInspecting(false);
     setActiveHotspot(null);
     setRotationDeg(0);
     setAngleFrameIndex(0);
-    setMoodMenuOpen(false);
     setGiftCardSelected(true);
     setAttarSelected(false);
     setGiftMessage('');
-  }, [activeMood, transitionTick]);
+  }, [activeMood, initialLookIndex, transitionTick, looks.length]);
 
   // Reset rotation & hover pin when switching between looks
   useEffect(() => {
@@ -234,33 +231,6 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
     setRotationDeg(0);
     setAngleFrameIndex(0);
   }, [activeLook.id]);
-
-  // Close CHANGE MOOD dropdown on outside click or Escape
-  useEffect(() => {
-    if (!moodMenuOpen) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        moodMenuRef.current &&
-        !moodMenuRef.current.contains(event.target as Node)
-      ) {
-        setMoodMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMoodMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [moodMenuOpen]);
 
   const totalBagCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -755,164 +725,195 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
     <section
       id="try-the-look"
       aria-labelledby="try-look-heading"
-      className="scroll-mt-24 relative w-full overflow-hidden border-t border-[#E5D9D0] bg-[#F9F3EE] py-16 md:py-24 px-6 md:px-12 lg:px-16"
+      className="scroll-mt-24 relative w-full overflow-hidden pt-10 pb-16 md:pt-14 md:pb-20 px-6 md:px-12 lg:px-16"
+      style={{
+        backgroundColor: '#F9F3EE',
+        backgroundImage:
+          'radial-gradient(ellipse at 50% 30%, rgba(228, 183, 101, 0.14) 0%, transparent 65%)',
+      }}
     >
+      {/* Subtle Woven Silk-Grid Micro-Texture (3.5% Opacity) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.035]"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(0deg, #3E0711 0px, #3E0711 1px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, #C9963B 0px, #C9963B 1px, transparent 1px, transparent 10px)',
+        }}
+      />
+
+      {/* Corner Architectural Temple-Border Hairlines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-4 h-4 border-t border-x border-[#C9963B]/25"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 sm:inset-x-12 bottom-4 h-4 border-b border-x border-[#C9963B]/25"
+      />
+
+      {/* Top Architectural Border & Centered Antique-Gold Diamond Filigree */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mx-auto max-w-[1440px] flex items-center justify-center mb-8"
+      >
+        <div className="h-px flex-1 bg-[#C9963B]/30" />
+        <svg viewBox="0 0 24 12" className="mx-3 h-3 w-6 shrink-0" fill="none">
+          <path
+            d="M12 1L17 6L12 11L7 6L12 1Z"
+            stroke="#C9963B"
+            strokeWidth="1"
+            fill="#E4B765"
+            fillOpacity="0.28"
+          />
+          <circle cx="3" cy="6" r="1.2" fill="#C9963B" />
+          <circle cx="21" cy="6" r="1.2" fill="#C9963B" />
+        </svg>
+        <div className="h-px flex-1 bg-[#C9963B]/30" />
+      </div>
+
       <div className="relative z-10 mx-auto max-w-[1440px]">
+        {/* Centered Luxury Editorial Header & Lotus Crest */}
+        <div className="mb-7 text-center">
+          <AnimatePresence mode="wait">
+            {!inspecting ? (
+              <motion.div
+                key={`header-carousel-${activeMood}-${transitionTick}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: LUXURY_EASE }}
+              >
+                {/* Top Lotus Emblem Flanked by 36px Gold Hairlines */}
+                <div className="mb-3 flex items-center justify-center gap-3">
+                  <span aria-hidden="true" className="h-px w-[36px] bg-[#C9963B]" />
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-6 w-6 text-[#C9963B]"
+                  >
+                    <path
+                      d="M12 3.5C14.2 7 15.2 9.8 12 14.5C8.8 9.8 9.8 7 12 3.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.25"
+                      fill="#E4B765"
+                      fillOpacity="0.22"
+                    />
+                    <path
+                      d="M12 14.5C7.6 13.4 5 10.2 5.6 6.8C8.4 8 10.6 10.8 12 14.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.15"
+                    />
+                    <path
+                      d="M12 14.5C16.4 13.4 19 10.2 18.4 6.8C15.6 8 13.4 10.8 12 14.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.15"
+                    />
+                    <path
+                      d="M6.5 17.5C9.5 19.6 14.5 19.6 17.5 17.5"
+                      stroke="#C9963B"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="12" cy="20.2" r="1.1" fill="#C9963B" />
+                  </svg>
+                  <span aria-hidden="true" className="h-px w-[36px] bg-[#C9963B]" />
+                </div>
+
+                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A702C]">
+                  STYLED HEAD TO TOE
+                </p>
+
+                <h2
+                  id="try-look-heading"
+                  className="mt-2 font-serif text-[40px] sm:text-[52px] font-normal leading-[1.06] text-[#2B080E] [text-shadow:0_2px_18px_rgba(201,150,59,0.2)]"
+                >
+                  Try the <em className="italic font-normal">Look.</em>
+                </h2>
+
+                <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] leading-relaxed text-[#5C4D46]">
+                  {isGiftingMood
+                    ? 'All fifty signature looks, curated for timeless gifting. Tap a look to customize your gift box.'
+                    : 'Ten looks, styled head to toe. Tap a look to see the pieces.'}
+                </p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={`header-inspector-${activeLook.id}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: LUXURY_EASE }}
+              >
+                <div className="mb-3 flex items-center justify-center gap-3">
+                  <span aria-hidden="true" className="h-px w-[36px] bg-[#C9963B]" />
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-6 w-6 text-[#C9963B]"
+                  >
+                    <path
+                      d="M12 3.5C14.2 7 15.2 9.8 12 14.5C8.8 9.8 9.8 7 12 3.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.25"
+                      fill="#E4B765"
+                      fillOpacity="0.22"
+                    />
+                    <path
+                      d="M12 14.5C7.6 13.4 5 10.2 5.6 6.8C8.4 8 10.6 10.8 12 14.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.15"
+                    />
+                    <path
+                      d="M12 14.5C16.4 13.4 19 10.2 18.4 6.8C15.6 8 13.4 10.8 12 14.5Z"
+                      stroke="#C9963B"
+                      strokeWidth="1.15"
+                    />
+                    <path
+                      d="M6.5 17.5C9.5 19.6 14.5 19.6 17.5 17.5"
+                      stroke="#C9963B"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="12" cy="20.2" r="1.1" fill="#C9963B" />
+                  </svg>
+                  <span aria-hidden="true" className="h-px w-[36px] bg-[#C9963B]" />
+                </div>
+
+                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A702C]">
+                  STYLED HEAD TO TOE
+                </p>
+
+                <h2
+                  id="try-look-heading"
+                  className="mt-2 font-serif text-[32px] sm:text-[42px] font-normal leading-[1.08] text-[#2B080E]"
+                >
+                  {activeLook.title}
+                </h2>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInspecting(false);
+                    setRotationDeg(0);
+                    setAngleFrameIndex(0);
+                  }}
+                  className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#DFC498] bg-white px-4 py-1.5 font-sans text-[11px] font-medium text-[#3E0711] shadow-xs transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to all looks</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
         {/* Split-Screen 50% Left / 50% Right Stage Layout */}
         <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-10">
           {/* LEFT STAGE (50% width) */}
           <div className="w-full lg:w-1/2">
-            {/* Top-Left Dynamic Header */}
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <AnimatePresence mode="wait">
-                {!inspecting ? (
-                  <motion.div
-                    key={`header-carousel-${activeMood}-${transitionTick}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                  >
-                    <p className="font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A6356]">
-                      STYLED HEAD TO TOE
-                    </p>
-                    <h2
-                      id="try-look-heading"
-                      className="mt-1.5 font-serif text-[36px] sm:text-[42px] lg:text-[46px] font-normal leading-[1.06] text-[#2B080E]"
-                    >
-                      Try the <span className="italic">Look.</span>
-                    </h2>
-                    <p className="mt-2 font-sans text-sm text-[#5C4D46]">
-                      {isGiftingMood
-                        ? 'All fifty signature looks, curated for timeless gifting. Tap a look to customize your gift box.'
-                        : 'Ten looks, styled head to toe. Tap a look to see the pieces.'}
-                    </p>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={`header-inspector-${activeLook.id}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                  >
-                    <p className="font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A6356]">
-                      STYLED HEAD TO TOE
-                    </p>
-                    <h2
-                      id="try-look-heading"
-                      className="mt-1.5 font-serif text-[30px] sm:text-[36px] lg:text-[40px] font-normal leading-[1.08] text-[#2B080E]"
-                    >
-                      {activeLook.title}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInspecting(false);
-                        setRotationDeg(0);
-                        setAngleFrameIndex(0);
-                      }}
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#E5D9D0] bg-white px-4 py-1.5 font-sans text-[11px] font-medium text-[#3E0711] shadow-xs transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9] cursor-pointer"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      <span>Back to all looks</span>
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Active Mood Pill + CHANGE MOOD Dropdown */}
-              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-end shrink-0">
-                <motion.span
-                  key={`mood-badge-${activeMood}-${transitionTick}`}
-                  initial={{ scale: 0.96, opacity: 0.7 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.4, ease: LUXURY_EASE }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D9D0] bg-white px-3.5 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3E0711] shadow-[0_2px_10px_rgba(62,7,17,0.06)] whitespace-nowrap"
-                >
-                  <Sparkles className="h-3 w-3 text-[#C9963B]" />
-                  <span>{moodMeta.title}</span>
-                </motion.span>
-
-                <div ref={moodMenuRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setMoodMenuOpen((prev) => !prev)}
-                    aria-expanded={moodMenuOpen}
-                    aria-haspopup="menu"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D9D0] bg-white/85 px-3 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4A3531] shadow-xs transition-colors hover:border-[#C9963B] hover:text-[#3E0711] cursor-pointer whitespace-nowrap"
-                  >
-                    <span>CHANGE MOOD</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                        moodMenuOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {moodMenuOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                        transition={{ duration: 0.18, ease: LUXURY_EASE }}
-                        role="menu"
-                        aria-label="Switch saree mood"
-                        className="absolute left-0 sm:left-auto sm:right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#E5D9D0] bg-white py-2 shadow-[0_14px_38px_rgba(62,7,17,0.12)]"
-                      >
-                        {(Object.values(TRY_THE_LOOK_MOODS)).map((mood) => {
-                          const isCurrent = mood.slug === activeMood;
-                          return (
-                            <button
-                              key={mood.slug}
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setMoodMenuOpen(false);
-                                onSelectMood(mood.slug);
-                              }}
-                              className={`flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors cursor-pointer ${
-                                isCurrent
-                                  ? 'bg-[#F6EFEA] text-[#3E0711]'
-                                  : 'text-[#3E0711] hover:bg-[#F6EFEA]'
-                              }`}
-                            >
-                              <div>
-                                <span className="block font-sans text-[11px] font-semibold uppercase tracking-[0.16em]">
-                                  {mood.title}
-                                </span>
-                                <span className="block font-sans text-[10px] text-[#6E5D54]">
-                                  {mood.subtitle}
-                                </span>
-                              </div>
-                              {isCurrent && (
-                                <Check className="h-3.5 w-3.5 shrink-0 text-[#C9963B]" />
-                              )}
-                            </button>
-                          );
-                        })}
-
-                        <div className="mt-1 border-t border-[#E5D9D0] pt-1">
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setMoodMenuOpen(false);
-                              onChangeMoodClick();
-                            }}
-                            className="flex w-full items-center justify-between px-4 py-2 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4A3531] hover:bg-[#F6EFEA] cursor-pointer"
-                          >
-                            <span>View All Mood Archways</span>
-                            <ArrowUp className="h-3 w-3" />
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            </div>
 
             {/* Stage Viewport: Mode 1 (3D Depth Carousel) vs Mode 2 (Hotspot Inspector & 360°) */}
             <AnimatePresence mode="wait">
@@ -1232,9 +1233,9 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* RIGHT PANEL (50% width) — Spacious Horizontal Flat-Lay "Pieces in this Look" Showcase */}
+          {/* RIGHT PANEL (50% width) — Gold-Rimmed "Pieces in this Look" Showcase */}
           <div className="w-full lg:w-1/2">
-            <div className="rounded-[20px] border border-[#E5D9D0]/90 bg-white p-5 sm:p-7 shadow-[0_12px_35px_rgba(62,7,17,0.06)]">
+            <div className="rounded-[20px] border border-[#C9963B]/35 bg-white p-5 sm:p-7 shadow-[0_16px_40px_rgba(43,8,14,0.07)]">
               {/* Top-Right Header */}
               <div className="flex items-start justify-between gap-4 border-b border-[#F2E9E1] pb-4">
                 <div>

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Heart, Search, Trash2, User, X } from 'lucide-react';
 import { catalogSarees, formatINR } from '../../data/mockData';
+import { tryTheLookByMood, type MoodSlug } from '../../data/tryTheLookData';
 import { SilkImage } from '../ui/SilkImage';
 
 interface SearchModalProps {
@@ -132,6 +133,7 @@ interface WishlistDrawerProps {
   onClose: () => void;
   onRemove: (catalogId: string) => void;
   onSelectProduct: (catalogId: string) => void;
+  onTryLook?: (moodSlug: MoodSlug, lookIndex: number) => void;
 }
 
 export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
@@ -140,8 +142,21 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
   onClose,
   onRemove,
   onSelectProduct,
+  onTryLook,
 }) => {
   const savedSarees = catalogSarees.filter((s) => wishlistIds.includes(s.id));
+  const savedLooks = useMemo(
+    () =>
+      [
+        ...tryTheLookByMood['wedding-edit'],
+        ...tryTheLookByMood['royal-heritage'],
+        ...tryTheLookByMood['festive-mornings'],
+        ...tryTheLookByMood['reception-party'],
+        ...tryTheLookByMood['everyday-grace'],
+      ].filter((look) => wishlistIds.includes(look.id)),
+    [wishlistIds]
+  );
+  const totalSavedCount = savedSarees.length + savedLooks.length;
 
   return (
     <AnimatePresence>
@@ -167,7 +182,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                 <h2 className="font-serif text-2xl font-semibold text-[#F6E2AE]">
                   Saved Heirloom List
                 </h2>
-                <p className="text-xs text-[#FBF4EC]/75">{savedSarees.length} saved weave(s)</p>
+                <p className="text-xs text-[#FBF4EC]/75">{totalSavedCount} saved weave(s)</p>
               </div>
               <button
                 type="button"
@@ -180,7 +195,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              {savedSarees.length === 0 ? (
+              {totalSavedCount === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center py-12">
                   <Heart className="h-8 w-8 stroke-[1.3] text-[#3E0711]" />
                   <h3 className="mt-4 font-serif text-2xl font-medium text-[#3E0711]">
@@ -192,6 +207,56 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                 </div>
               ) : (
                 <ul className="divide-y divide-[#E4B765]/35">
+                  {savedLooks.map((look) => (
+                    <li key={look.id} className="flex gap-4 py-4 first:pt-0">
+                      <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden border border-[#E4B765]/50 bg-[#F6EFEA] p-1">
+                        <img
+                          src={look.modelImage}
+                          alt={look.title}
+                          className="h-full w-full object-contain object-center"
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="font-serif text-lg font-medium text-[#3E0711]">
+                              {look.title}
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={() => onRemove(look.id)}
+                              aria-label={`Remove ${look.title} from wishlist`}
+                              className="p-1 text-[#6E5A5D] hover:text-[#3E0711]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-[#6E5A5D]">
+                            {look.weaveType}
+                          </p>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="tabular-price text-sm font-semibold text-[#211315]">
+                            {formatINR(look.hotspots[0].price)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              if (onTryLook) {
+                                onTryLook(look.moodSlug, look.lookNumber - 1);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#3E0711] underline decoration-[#E4B765] underline-offset-4"
+                          >
+                            <span>Try the Look</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
                   {savedSarees.map((saree) => (
                     <li key={saree.id} className="flex gap-4 py-4 first:pt-0">
                       <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden border border-[#E4B765]/50">

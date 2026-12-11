@@ -1,6 +1,62 @@
 import React from 'react';
 
 /**
+ * Exact Ornamental "Our Collections" / "<Weave> Edit" Header
+ * 44px #D4AF6A hairline + curved petal + small #C9963B diamond flanking 38px #2B080E serif title
+ */
+export const OrnamentalCollectionTitle: React.FC<{
+  title: string;
+  id?: string;
+  italicSuffix?: string;
+  prefix?: string;
+}> = ({ title, id, prefix, italicSuffix }) => (
+  <div className="flex items-center justify-center gap-[18px]">
+    {/* Left Ornament */}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 74 18"
+      className="h-[18px] w-[62px] sm:w-[74px] shrink-0"
+      fill="none"
+    >
+      <rect x="0" y="8.5" width="44" height="1" fill="#D4AF6A" />
+      <path
+        d="M47 9C50.5 4.2 56.5 3 61.5 6.8C58 8.3 55.5 9 52 9C55.5 9 58 9.7 61.5 11.2C56.5 15 50.5 13.8 47 9Z"
+        fill="#C9963B"
+      />
+      <path d="M64.5 9L69 4.5L73.5 9L69 13.5L64.5 9Z" fill="#C9963B" />
+    </svg>
+
+    <h2
+      id={id}
+      className="font-serif text-[30px] sm:text-[38px] font-normal tracking-[-0.01em] leading-tight text-[#2B080E] text-center"
+    >
+      {prefix && italicSuffix ? (
+        <>
+          {prefix} <em className="italic font-normal">{italicSuffix}</em>
+        </>
+      ) : (
+        title
+      )}
+    </h2>
+
+    {/* Right Ornament (Mirrored) */}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 74 18"
+      className="h-[18px] w-[62px] sm:w-[74px] shrink-0 -scale-x-100"
+      fill="none"
+    >
+      <rect x="0" y="8.5" width="44" height="1" fill="#D4AF6A" />
+      <path
+        d="M47 9C50.5 4.2 56.5 3 61.5 6.8C58 8.3 55.5 9 52 9C55.5 9 58 9.7 61.5 11.2C56.5 15 50.5 13.8 47 9Z"
+        fill="#C9963B"
+      />
+      <path d="M64.5 9L69 4.5L73.5 9L69 13.5L64.5 9Z" fill="#C9963B" />
+    </svg>
+  </div>
+);
+
+/**
  * Ornamental Burnished-Gold Section Heading Divider
  * Mirrors the classic lotus/diamond filigree flanking centered titles in the reference theme.
  */
@@ -320,7 +376,7 @@ export const CollectionLineIcon: React.FC<{
   kind: 'kanjivaram' | 'banarasi' | 'paithani' | 'organza' | 'softsilk' | 'cotton';
   className?: string;
 }> = ({ kind, className = 'h-10 w-10' }) => {
-  const stroke = '#B98734';
+  const stroke = '#C29545';
   switch (kind) {
     case 'kanjivaram':
       return (
