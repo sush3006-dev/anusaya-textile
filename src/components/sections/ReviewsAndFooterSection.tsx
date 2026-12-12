@@ -2,11 +2,9 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Award,
-  Check,
   Headphones,
   Instagram,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
   RefreshCw,
@@ -17,11 +15,7 @@ import {
 } from 'lucide-react';
 import { customerReviews } from '../../data/mockData';
 import type { NavCategory } from './Header';
-import {
-  AnusayaBrandLockup,
-  DamaskCornerFlourish,
-  OrnateSectionHeading,
-} from '../ui/RoyalOrnaments';
+import { OrnateSectionHeading } from '../ui/RoyalOrnaments';
 import { SilkImage } from '../ui/SilkImage';
 
 interface ReviewsAndFooterSectionProps {
@@ -57,33 +51,33 @@ const TRUST_PILLARS = [
 ];
 
 const POLICY_COPY: Record<string, { title: string; body: string[] }> = {
-  'Shipping Policy': {
-    title: 'Shipping & Insured Dispatch Policy',
+  'Shipping & Returns': {
+    title: 'Complimentary Shipping & 7-Day Returns',
     body: [
-      'Every Anusaya Textile handloom saree is inspected by our master archivist before being wrapped in unbleached mulmul cotton inside a rigid archival keepsake box.',
-      'Ready-to-ship single-loom sarees dispatch within 24–48 business hours via insured BlueDart or Delhivery Air Express across India.',
-      'All domestic shipments within India are 100% complimentary and fully insured until signed delivery.',
+      'Every Anusaya Textile handloom saree is inspected by hand, wrapped in breathable unbleached mulmul cotton, and dispatched within 24–48 business hours via insured express courier across India at zero extra charge.',
+      'We gladly accept exchanges or returns within 7 days of delivery for unworn, unwashed sarees with the original Silk Mark card and Anusaya loom seal intact.',
+      'To schedule a complimentary doorstep pickup, message our atelier concierge on WhatsApp with your Order ID.',
     ],
   },
-  'Returns & Refunds': {
-    title: '7-Day Easy Exchange & Returns',
+  'Silk Care Guide': {
+    title: 'Pure Handloom Silk & Zari Care Guide',
     body: [
-      'We accept exchanges or atelier credit requests within 7 days of delivery for unworn, unwashed sarees with the original Silk Mark card and Anusaya loom seal intact.',
-      'Sarees customized with fall & pico or stitched blouse tailoring are final sale unless received with a transit defect.',
-      'To arrange a doorstep pickup, message our concierge on WhatsApp with your Order ID.',
+      'Air your pure Kanjivaram, Paithani, or Banarasi saree in indirect shade for 20 minutes after every wear before refolding.',
+      'Store wrapped in unbleached muslin or mulmul cloth in a dry, dark wardrobe—never in plastic covers—and refold along fresh creases every 4 to 6 months to protect real zari threads.',
+      'Dry clean only with a trusted specialist experienced in handwoven silk and tested zari borders.',
     ],
   },
   'Privacy Policy': {
     title: 'Patron Privacy Commitment',
     body: [
-      'Anusaya Textile collects only the shipping, contact, and delivery pin-code information needed to fulfill orders and provide requested WhatsApp consultations.',
+      'Anusaya Textile collects only the shipping, contact, and delivery information needed to fulfill your orders and assist with requested WhatsApp consultations.',
       'We never sell patron records. Payments are processed over encrypted UPI and PCI-DSS compliant Indian gateways.',
     ],
   },
   'Terms of Service': {
     title: 'Atelier Terms of Service',
     body: [
-      'Because our sarees are handwoven on traditional throw-shuttle and pit looms in Kanchipuram, Varanasi, Yeola, and Chanderi, subtle slubs in mulberry yarn and slight variations in artisanal dye baths are authentic markers of handcraft.',
+      'Because our sarees are handwoven on traditional throw-shuttle and pit looms, subtle slubs in mulberry yarn and slight variations in artisanal dye baths are authentic marks of handcraft.',
       'All prices are listed in Indian Rupees (INR) inclusive of applicable GST.',
     ],
   },
@@ -93,14 +87,13 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
   onSelectCategory,
 }) => {
   const [openPolicy, setOpenPolicy] = useState<string | null>(null);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [footerLogoFailed, setFooterLogoFailed] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) return;
-    setSubscribed(true);
-    setNewsletterEmail('');
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   return (
@@ -218,60 +211,56 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
         </div>
       </section>
 
-      {/* Two-Tier Deep Velvet Maroon Footer matching Reference Design */}
+      {/* Airy, Minimal Deep Maroon Footer */}
       <footer
-        id="our-story"
-        className="bg-velvet-maroon relative w-full overflow-hidden border-t-2 border-[#D8A955]/75 text-[#FBF4EC]"
+        id="atelier-footer"
+        style={{
+          backgroundImage: 'linear-gradient(180deg, #3E0711 0%, #2B080E 100%)',
+        }}
+        className="relative w-full overflow-x-clip border-t border-[#E4B765]/25 text-[#F9F1E9]"
       >
-        <DamaskCornerFlourish className="absolute -left-8 bottom-0 h-52 w-52 opacity-40" />
-        <DamaskCornerFlourish className="absolute -right-8 top-0 h-52 w-52 -scale-x-100 opacity-40" />
-
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
-          {/* UPPER TIER: Left Newsletter Form | Right Brand Crest & Pledge */}
-          <div className="grid grid-cols-1 items-center gap-10 border-b border-[#D8A955]/35 py-12 lg:grid-cols-12 lg:gap-0">
-            {/* Left: Newsletter Subscribe */}
-            <div className="lg:col-span-6 lg:pr-12">
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F6E2AE]">
-                Subscribe to Our Atelier Dispatch
-              </h3>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#FBF4EC]/80">
-                Receive private previews of single-loom Kanjivaram, Banarasi, and Paithani releases.
-              </p>
-
-              {subscribed ? (
-                <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#D8A955]/60 bg-[#2A0409]/80 px-4 py-3 text-xs text-[#F3D998]">
-                  <Check className="h-4 w-4" />
-                  <span>Welcome to the Anusaya Patron Circle. Your private preview invite is on its way.</span>
+        <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+          {/* Clean 3-Part Layout */}
+          <div className="grid grid-cols-1 gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-16">
+            {/* Part 1: Real Brand Logo + Concise Value Line */}
+            <div className="md:col-span-5">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#E4B765]/75 bg-[#2B080E] p-1 shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                  {!footerLogoFailed ? (
+                    <img
+                      src="/images/anusaya-logo.png"
+                      alt="अनुसया टेक्सटाईल Emblem"
+                      onError={() => setFooterLogoFailed(true)}
+                      className="h-full w-full rounded-full object-contain"
+                    />
+                  ) : (
+                    <span
+                      style={{ fontFamily: "'Amita', serif" }}
+                      className="text-2xl font-bold text-[#E4B765]"
+                    >
+                      अ
+                    </span>
+                  )}
                 </div>
-              ) : (
-                <form
-                  onSubmit={handleSubscribe}
-                  className="mt-5 flex max-w-md overflow-hidden rounded-lg border border-[#D8A955]/70 shadow-md"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="Enter your email address"
-                    aria-label="Email address for atelier newsletter"
-                    className="flex-1 bg-[#FFFDF9] px-4 py-3 text-sm text-[#2B1014] placeholder:text-[#6E4E52] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-royal-gold px-6 py-3 text-xs sm:text-sm font-semibold text-[#31050A] whitespace-nowrap shrink-0 transition-opacity hover:opacity-95"
-                  >
-                    Subscribe
-                  </button>
-                </form>
-              )}
-            </div>
 
-            {/* Right: Ornate Brand Crest, Pledge & Circular Gold Social Buttons */}
-            <div className="lg:col-span-6 lg:border-l lg:border-[#D8A955]/30 lg:pl-12 flex flex-col items-start lg:items-center lg:text-center">
-              <AnusayaBrandLockup dark />
-              <p className="mt-4 max-w-md text-xs sm:text-sm leading-relaxed text-[#FBF4EC]/80">
-                Partnering directly with master weaving families in Kanchipuram, Varanasi, Yeola, Chanderi, and Phulia—bringing authentic Silk Mark certified heirlooms from pit loom to wardrobe.
+                <div className="min-w-0">
+                  <p
+                    style={{ fontFamily: "'Amita', serif" }}
+                    className="py-0.5 text-[24px] sm:text-[26px] font-bold leading-[1.15] text-[#E4B765]"
+                  >
+                    अनुसया टेक्सटाईल
+                  </p>
+                  <p
+                    style={{ fontFamily: "'Tiro Devanagari Marathi', serif" }}
+                    className="mt-0.5 text-[12px] tracking-[0.14em] text-[#E4B765]/85"
+                  >
+                    सौंदर्याचा पारंपरिक साज
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 max-w-sm font-sans text-[14px] leading-relaxed text-[#F9F1E9]/80">
+                Pure single-loom Indian silk sarees crafted with genuine zari and personal care for life&apos;s treasured milestones.
               </p>
 
               <div className="mt-5 flex items-center gap-3">
@@ -280,121 +269,128 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
                   target="_blank"
                   rel="noreferrer"
                   aria-label="WhatsApp Concierge"
-                  className="bg-royal-gold inline-flex h-9 w-9 items-center justify-center rounded-full text-[#31050A] transition-transform hover:scale-105"
+                  className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-[#E4B765]/40 bg-[#2B080E]/60 text-[#E4B765] transition-colors hover:bg-[#E4B765] hover:text-[#2B080E]"
                 >
                   <MessageCircle className="h-4 w-4" />
                 </a>
                 <a
                   href="#our-story"
                   aria-label="Instagram"
-                  className="bg-royal-gold inline-flex h-9 w-9 items-center justify-center rounded-full text-[#31050A] transition-transform hover:scale-105"
+                  className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-[#E4B765]/40 bg-[#2B080E]/60 text-[#E4B765] transition-colors hover:bg-[#E4B765] hover:text-[#2B080E]"
                 >
                   <Instagram className="h-4 w-4" />
                 </a>
                 <a
                   href="mailto:concierge@anusayatextile.in"
                   aria-label="Email Concierge"
-                  className="bg-royal-gold inline-flex h-9 w-9 items-center justify-center rounded-full text-[#31050A] transition-transform hover:scale-105"
+                  className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-[#E4B765]/40 bg-[#2B080E]/60 text-[#E4B765] transition-colors hover:bg-[#E4B765] hover:text-[#2B080E]"
                 >
                   <Mail className="h-4 w-4" />
                 </a>
               </div>
             </div>
-          </div>
 
-          {/* LOWER TIER: 4-Column Links & Atelier Contact */}
-          <div className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Col 1: Collections */}
-            <div>
-              <h4 className="font-serif text-xl font-semibold text-[#F6E2AE]">
-                Collections
+            {/* Part 2: Shop & Explore */}
+            <div className="md:col-span-3">
+              <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E4B765]">
+                Shop &amp; Explore
               </h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#FBF4EC]/82">
-                {(['New Arrivals', 'Kanjivaram', 'Banarasi', 'Paithani', 'Cotton', 'Bridal'] as NavCategory[]).map(
-                  (col) => (
-                    <li key={col}>
-                      <button
-                        type="button"
-                        onClick={() => onSelectCategory(col)}
-                        className="transition-colors hover:text-[#F3D998]"
-                      >
-                        {col}
-                      </button>
-                    </li>
-                  )
-                )}
-              </ul>
-            </div>
-
-            {/* Col 2: Policies & Legal */}
-            <div>
-              <h4 className="font-serif text-xl font-semibold text-[#F6E2AE]">
-                Patron Care & Policies
-              </h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#FBF4EC]/82">
-                {Object.keys(POLICY_COPY).map((policyName) => (
-                  <li key={policyName}>
+              <ul className="mt-4 flex flex-col gap-2.5 text-[15px] md:text-sm text-[#F9F1E9]/85">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('bridal-edit')}
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                  >
+                    Bridal Edit
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('try-the-look')}
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                  >
+                    Try the Look
+                  </button>
+                </li>
+                {(['Paithani', 'Kanjivaram', 'Banarasi'] as NavCategory[]).map((col) => (
+                  <li key={col}>
                     <button
                       type="button"
-                      onClick={() => setOpenPolicy(policyName)}
-                      className="transition-colors hover:text-[#F3D998]"
+                      onClick={() => onSelectCategory(col)}
+                      className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
                     >
-                      {policyName}
+                      {col}
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Col 3: Loom Clusters */}
-            <div>
-              <h4 className="font-serif text-xl font-semibold text-[#F6E2AE]">
-                Weaving Clusters
+            {/* Part 3: Buyer Care & Contact */}
+            <div className="md:col-span-4">
+              <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E4B765]">
+                Buyer Care
               </h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#FBF4EC]/82">
-                <li>Kanchipuram, Tamil Nadu</li>
-                <li>Varanasi, Uttar Pradesh</li>
-                <li>Yeola, Maharashtra</li>
-                <li>Chanderi, Madhya Pradesh</li>
-                <li>Phulia, West Bengal</li>
+              <ul className="mt-4 flex flex-col gap-2.5 text-[15px] md:text-sm text-[#F9F1E9]/85">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setOpenPolicy('Shipping & Returns')}
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                  >
+                    Shipping &amp; Returns
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setOpenPolicy('Silk Care Guide')}
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                  >
+                    Silk Care Guide
+                  </button>
+                </li>
+                <li>
+                  <a
+                    href="https://wa.me/919820411809"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center gap-2.5 transition-colors hover:text-[#E4B765]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#E4B765]" />
+                    <span className="tabular-price">+91 98204 11809</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="mailto:concierge@anusayatextile.in"
+                    className="inline-flex min-h-[40px] md:min-h-0 items-center gap-2.5 transition-colors hover:text-[#E4B765]"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-[#E4B765]" />
+                    <span>concierge@anusayatextile.in</span>
+                  </a>
+                </li>
               </ul>
-            </div>
-
-            {/* Col 4: Contact & Legal Business */}
-            <div>
-              <h4 className="font-serif text-xl font-semibold text-[#F6E2AE]">
-                Contact Atelier
-              </h4>
-              <div className="mt-4 space-y-3 text-sm text-[#FBF4EC]/85">
-                <a
-                  href="https://wa.me/919820411809"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 hover:text-[#F3D998]"
-                >
-                  <Phone className="h-4 w-4 shrink-0 text-[#E4B765]" />
-                  <span className="tabular-price">+91 98204 11809</span>
-                </a>
-                <p className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-[#E4B765]" />
-                  <span>concierge@anusayatextile.in</span>
-                </p>
-                <p className="flex items-start gap-2.5 text-xs leading-relaxed text-[#FBF4EC]/75">
-                  <MapPin className="h-4 w-4 shrink-0 text-[#E4B765] mt-0.5" />
-                  <span>
-                    Anusaya Textile Heritage Pvt. Ltd., 14 Heritage Weaver’s Arcade, Laxmi Road, Pune — 411030, Maharashtra
-                  </span>
-                </p>
-                <p className="tabular-price text-xs text-[#E4B765]">
-                  GSTIN: 27AAECA9412K1Z8
-                </p>
-              </div>
             </div>
           </div>
 
-          {/* Bottom Centered Copyright Bar */}
-          <div className="border-t border-[#D8A955]/30 py-6 text-center text-xs text-[#FBF4EC]/70">
-            © {new Date().getFullYear()} Anusaya Textile Heritage Pvt. Ltd. All rights reserved. · Silk Mark Certified Handlooms
+          {/* Minimal Bottom Copyright & Legal Bar */}
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E4B765]/20 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-xs text-[#F9F1E9]/70 sm:flex-row md:py-6">
+            <p>© 2026 Anusaya Textile</p>
+            <div className="flex flex-wrap items-center gap-5">
+              {(['Privacy Policy', 'Terms of Service'] as const).map((policyName) => (
+                <button
+                  key={policyName}
+                  type="button"
+                  onClick={() => setOpenPolicy(policyName)}
+                  className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                >
+                  {policyName}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </footer>

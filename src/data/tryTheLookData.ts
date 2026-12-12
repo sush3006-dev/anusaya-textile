@@ -1,5 +1,6 @@
 export type MoodSlug =
   | 'wedding-edit'
+  | 'bridal-edit'
   | 'festive-mornings'
   | 'royal-heritage'
   | 'reception-party'
@@ -51,6 +52,12 @@ export const TRY_THE_LOOK_MOODS: Record<MoodSlug, MoodLookMeta> = {
     subtitle: 'Bridal Paithani & Heavy Silks',
     description: 'Wedding Edit — Bridal Paithani & Heavy Silks',
   },
+  'bridal-edit': {
+    slug: 'bridal-edit',
+    title: 'Bridal Edit',
+    subtitle: '5 Ceremonial Bridal Drapes',
+    description: 'Bridal Edit — Sacred Ceremonial Sarees from Haldi to Sangeet',
+  },
   'festive-mornings': {
     slug: 'festive-mornings',
     title: 'Festive Mornings',
@@ -86,6 +93,7 @@ export const TRY_THE_LOOK_MOODS: Record<MoodSlug, MoodLookMeta> = {
 interface RawLookSeed {
   title: string;
   weaveType: string;
+  modelImageOverride?: string;
   sareeName: string;
   sareeSubtitle: string;
   sareePrice: number;
@@ -108,6 +116,11 @@ const VISUAL_BY_MOOD: Record<
     fallbackThumb: '/images/mood/bridel.webp',
     accentHex: '#6E131E',
     gradient: 'linear-gradient(155deg, #64111E 0%, #3E0711 60%, #1F0206 100%)',
+  },
+  'bridal-edit': {
+    fallbackThumb: '/images/bridal-edit/1.webp',
+    accentHex: '#8F1622',
+    gradient: 'linear-gradient(155deg, #8F1622 0%, #3E0711 60%, #240307 100%)',
   },
   'festive-mornings': {
     fallbackThumb: '/images/mood/festive-pooja.jpg',
@@ -151,10 +164,10 @@ function buildMoodLooks(
 
   return seeds.map((seed, index) => {
     const lookNum = index + 1;
-    let modelImage = `/images/looks/${moodSlug}/${lookNum}.webp`;
-    if (LOCAL_CUTOUT_MOODS.has(moodSlug)) {
+    let modelImage = seed.modelImageOverride ?? `/images/looks/${moodSlug}/${lookNum}.webp`;
+    if (!seed.modelImageOverride && LOCAL_CUTOUT_MOODS.has(moodSlug)) {
       modelImage = `/images/${moodSlug}/${lookNum}.webp`;
-    } else if (moodSlug === 'reception-party') {
+    } else if (!seed.modelImageOverride && moodSlug === 'reception-party') {
       modelImage = `/images/party-reception/${lookNum}.webp`;
     }
 
@@ -1037,6 +1050,93 @@ const coreMoodCollections: Record<
       potliName: 'Ivory Lightweight Cotton Underskirt',
       potliSubtitle: 'Smooth Mulmul Petticoat · Daily Ease',
       potliPrice: 1200,
+    },
+  ]),
+  'bridal-edit': buildMoodLooks('bridal-edit', [
+    {
+      title: 'Mangal Haldi Mustard Silk',
+      weaveType: 'Haldi Ceremony · Gotapatti & Gold Zardozi',
+      modelImageOverride: '/images/bridal-edit/4.webp',
+      sareeName: 'Mangal Haldi Mustard Zardozi Saree',
+      sareeSubtitle: 'Pure Turmeric Silk · Handcrafted Vine Jaal',
+      sareePrice: 42500,
+      blouseName: 'Mustard Gold Zardozi Bridal Blouse',
+      blouseSubtitle: 'Embroidered Neckline & Coordinated Elbow Sleeve',
+      blousePrice: 6800,
+      jewelryName: 'Pearl Rani-Haar & Kundan Choker Set',
+      jewelrySubtitle: 'Layered Gold-Tone Moti Bridal Necklace',
+      jewelryPrice: 14500,
+      potliName: 'Sheer Scalloped Haldi Bridal Veil',
+      potliSubtitle: 'Gotapatti & Gold Floral Border Dupatta',
+      potliPrice: 7200,
+    },
+    {
+      title: 'Shubh Mehendi Emerald Silk',
+      weaveType: 'Mehendi Ceremony · Antique Bronze & Zari',
+      modelImageOverride: '/images/bridal-edit/2.webp',
+      sareeName: 'Shubh Mehendi Emerald Zardozi Drape',
+      sareeSubtitle: 'Botanical Emerald Silk · Antique Zari Jaal',
+      sareePrice: 46800,
+      blouseName: 'Emerald Full-Sleeve Zardozi Blouse',
+      blouseSubtitle: 'Artisanal Leaf Embroidery · Contoured Cut',
+      blousePrice: 7400,
+      jewelryName: 'Heritage Kundan Drop Necklace',
+      jewelrySubtitle: 'Dainty Gold & Polki Collar Strand',
+      jewelryPrice: 13200,
+      potliName: 'Emerald Scalloped Sheer Ceremony Veil',
+      potliSubtitle: 'Matching Bronze-Gold Border Odhni',
+      potliPrice: 7600,
+    },
+    {
+      title: 'Rose Blush Champagne Silk',
+      weaveType: 'Engagement / Roka · Kundan & Pearl Zardozi',
+      modelImageOverride: '/images/bridal-edit/3.webp',
+      sareeName: 'Rose Blush Champagne Bridal Saree',
+      sareeSubtitle: 'Tissue & Embroidered Silk · Scalloped Zari',
+      sareePrice: 48900,
+      blouseName: 'Rose Blush Scallop-Neckline Blouse',
+      blouseSubtitle: 'Subtle Pearl & Silk Resham Border',
+      blousePrice: 7200,
+      jewelryName: 'Pastel Kundan & Moti Choker',
+      jewelrySubtitle: '22K Gold-Plated Delicate Bridal Collar',
+      jewelryPrice: 12800,
+      potliName: 'Champagne Blush Trailing Veil',
+      potliSubtitle: 'Scalloped Antique Zari Ceremony Dupatta',
+      potliPrice: 7500,
+    },
+    {
+      title: 'Royal Vermilion Bridal Shalu',
+      weaveType: 'Wedding Muhurat · Heavy Yeola Paithani & Zari',
+      modelImageOverride: '/images/bridal-edit/1.webp',
+      sareeName: 'Royal Vermilion Bridal Shalu',
+      sareeSubtitle: 'Kumkum Pure Silk · Grand Temple & Zardozi Border',
+      sareePrice: 64500,
+      blouseName: 'Vermilion Gold Zardozi Sleeve Blouse',
+      blouseSubtitle: 'Heavy Bridal Handwork · Heritage Silk',
+      blousePrice: 8900,
+      jewelryName: 'Layered Temple Gold Bridal Haar Set',
+      jewelrySubtitle: 'Peshwai Choker & Long Gold Ranihaar',
+      jewelryPrice: 21500,
+      potliName: 'Crimson Bridal Muhurat Sheer Veil',
+      potliSubtitle: 'Full-Length Scalloped Gold Zardozi Veil',
+      potliPrice: 9200,
+    },
+    {
+      title: 'Midnight Sapphire Evening Silk',
+      weaveType: 'Sangeet Night · Gold Cutdana & Sequin Work',
+      modelImageOverride: '/images/bridal-edit/5.webp',
+      sareeName: 'Midnight Sapphire Cutdana Saree',
+      sareeSubtitle: 'Deep Sapphire Silk · Luminous Gold Work',
+      sareePrice: 51500,
+      blouseName: 'Sapphire Gold Cutdana Sleeve Blouse',
+      blouseSubtitle: 'Evening Couture Work · Hand-Beaded Hem',
+      blousePrice: 8200,
+      jewelryName: 'Kundan & Pearl Sangeet Choker Set',
+      jewelrySubtitle: 'Three-Strand Moti & Polki Neckpiece',
+      jewelryPrice: 16400,
+      potliName: 'Sapphire & Gold Sparkling Evening Veil',
+      potliSubtitle: 'Cutdana-Edged Sheer Reception Odhni',
+      potliPrice: 8100,
     },
   ]),
 };

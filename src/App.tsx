@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { catalogSarees } from './data/mockData';
 import type { MoodSlug } from './data/tryTheLookData';
 import type { CartItem } from './types/store';
+import { BrandIntro, hasSeenBrandIntro } from './components/BrandIntro';
 import { Header, type NavCategory } from './components/sections/Header';
 import { HeroBanner } from './components/sections/HeroBanner';
 import { SixMoodsSection } from './components/sections/SixMoodsSection';
-import { SignatureRailSection } from './components/sections/SignatureRailSection';
 import { PickASilkSection } from './components/sections/PickASilkSection';
-import { WeaveAndShadeSection } from './components/sections/WeaveAndShadeSection';
 import { BridalEditSection } from './components/sections/BridalEditSection';
 import { FeelTheDrapeSection } from './components/sections/FeelTheDrapeSection';
 import { TryTheLookSection } from './components/sections/TryTheLookSection';
 import { OurCollectionSection } from './components/sections/OurCollectionSection';
+import { OurStorySection } from './components/sections/OurStorySection';
 import { ReviewsAndFooterSection } from './components/sections/ReviewsAndFooterSection';
 import { ProductDetailPage } from './components/pdp/ProductDetailPage';
 import { CartDrawer } from './components/overlays/CartDrawer';
@@ -60,6 +60,8 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
+  const [showIntro, setShowIntro] = useState(() => !hasSeenBrandIntro());
+
   useEffect(() => {
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
@@ -87,12 +89,14 @@ export default function App() {
   );
 
   const scrollToElement = (elementId: string) => {
-    window.setTimeout(() => {
-      const target = document.getElementById(elementId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(elementId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
   };
 
   const handleOpenProduct = (catalogId: string) => {
@@ -214,7 +218,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#FBF4EC] text-[#2B1014]">
+      {/* Standalone Once-Per-Session Pleated Curtain Brand Intro */}
+      <AnimatePresence>
+        {showIntro && (
+          <BrandIntro onComplete={() => setShowIntro(false)} />
+        )}
+      </AnimatePresence>
+
+      <div className="min-h-screen flex flex-col overflow-x-clip pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 bg-[#FBF4EC] text-[#2B1014]">
         {/* Section 1: Transparent Overlay Navbar */}
         <Header
           activeCategory={activeCategory}
@@ -244,20 +255,20 @@ export default function App() {
             />
           ) : (
             <>
-              {/* Section 2: Regal Velvet-Maroon Hero Banner */}
+              {/* 1. Regal Velvet-Maroon Hero Banner */}
               <HeroBanner
                 onExploreClick={() => scrollToElement('collection-catalog')}
                 onWatchDrapeClick={() => scrollToElement('feel-the-drape')}
               />
 
-              {/* Section 2B: Six Moods. Timeless Drapes. Palace Archways */}
+              {/* 2. Six Moods. Timeless Drapes. Palace Archways */}
               <SixMoodsSection
                 activeMoodSlug={activeMood}
                 onSelectMood={handleSelectMood}
                 onSelectMoodCategory={handleSelectWeaveCard}
               />
 
-              {/* Section 2C: Single Dynamic "Try the Look" Showcase */}
+              {/* 3. Single Dynamic "Try the Look" Showcase */}
               <TryTheLookSection
                 activeMood={activeMood}
                 initialLookIndex={targetLookIndex}
@@ -273,7 +284,20 @@ export default function App() {
                 onChangeMoodClick={() => scrollToElement('six-moods')}
               />
 
-              {/* Section 2D: Complete 50-Saree "Our Collection" Catalog Grid */}
+              {/* 4. 3D Tilted "Pick a Silk." Infinite Ribbon Deck */}
+              <PickASilkSection
+                cartItems={cartItems}
+                wishlistIds={wishlistIds}
+                onSelectSilkCard={handleTryLookFromCatalog}
+                onToggleWishlist={handleToggleWishlist}
+                onAddItemsToCart={handleAddMultipleToCart}
+                onRemoveItemsFromCart={handleRemoveMultipleFromCart}
+              />
+
+              {/* 5. Movement & Fall Study ("Feel the drape.") */}
+              <FeelTheDrapeSection onSelectSilkCard={handleTryLookFromCatalog} />
+
+              {/* 6. Complete 50-Saree "Our Collection" Catalog Grid */}
               <OurCollectionSection
                 activeCategory={activeCategory}
                 cartItems={cartItems}
@@ -284,24 +308,13 @@ export default function App() {
                 onRemoveItemsFromCart={handleRemoveMultipleFromCart}
               />
 
-              {/* Section 3: Interactive "On the Brass Rail" Signature Rack */}
-              <SignatureRailSection
-                wishlistIds={wishlistIds}
-                onOpenProduct={handleOpenProduct}
-                onToggleWishlist={handleToggleWishlist}
+              {/* Editorial Heritage Story & Three-Pillar Craft Strip */}
+              <OurStorySection
+                onExploreCollection={() => scrollToElement('collection-catalog')}
               />
 
-              {/* Section 4: "Pick a Silk" 5 Expanding Weave Cards */}
-              <PickASilkSection onSelectWeave={handleSelectWeaveCard} />
-
-              {/* Section 5: "Feel the Weave" Macro Drag Slider + "Choose Your Shade" */}
-              <WeaveAndShadeSection onOpenProduct={handleOpenProduct} />
-
-              {/* Section 6: Dark Burgundy Editorial Band — "The Bridal Edit" */}
-              <BridalEditSection onOpenProduct={handleOpenProduct} />
-
-              {/* Section 7: "Feel the Drape" Live 9:16 Showcase */}
-              <FeelTheDrapeSection onOpenProduct={handleOpenProduct} />
+              {/* Ceremonial Trousseau Showcase ("The Bridal Edit") */}
+              <BridalEditSection onTryLook={handleTryLookFromCatalog} />
             </>
           )}
 

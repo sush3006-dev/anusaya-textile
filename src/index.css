@@ -31,15 +31,21 @@
     background-color: var(--color-1);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--color-1);
     color: var(--color-text-primary);
-    overflow-x: hidden;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-serif);
     text-wrap: balance;
   }
@@ -73,20 +79,19 @@
   0% {
     background-position: -150% center;
   }
+
   100% {
     background-position: 250% center;
   }
 }
 
 .royal-gold-text {
-  background-image: linear-gradient(
-    110deg,
-    #D6A54F 0%,
-    #F7E2AA 28%,
-    #E2B45C 52%,
-    #F9E8B8 74%,
-    #C7943E 100%
-  );
+  background-image: linear-gradient(110deg,
+      #D6A54F 0%,
+      #F7E2AA 28%,
+      #E2B45C 52%,
+      #F9E8B8 74%,
+      #C7943E 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -107,13 +112,16 @@
     transform: translateX(-140%);
     opacity: 0;
   }
+
   12% {
     opacity: 0.85;
   }
+
   32% {
     transform: translateX(140%);
     opacity: 0;
   }
+
   100% {
     transform: translateX(140%);
     opacity: 0;
@@ -128,19 +136,36 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Right-edge fade mask for horizontally scrollable mobile rows & hero viewport fallback */
+@media (max-width: 767px) {
+  .hero-mobile-shell {
+    height: 100vh;
+    height: 100svh;
+    min-height: 640px;
+  }
+
+  .mobile-scroll-fade {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
   .royal-gold-text {
     animation: none;
     background-size: 100% auto;
   }
+
   .zari-ambient-sweep {
     animation: none;
     opacity: 0;

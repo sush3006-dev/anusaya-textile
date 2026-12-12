@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 interface HeroBannerProps {
@@ -16,7 +16,33 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const heroRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hasLeftHeroRef = useRef(false);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [mediaVisible, setMediaVisible] = useState(false);
+
+  // Detect < 768px so mobile keeps seamless looping & shorter slide, while desktop behavior stays intact
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Mark media visible once video frame loads (or after brief fallback) before triggering entrance motion
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video && video.readyState >= 2) {
+      setMediaVisible(true);
+      return;
+    }
+
+    const fallbackTimer = window.setTimeout(() => {
+      setMediaVisible(true);
+    }, 900);
+
+    return () => window.clearTimeout(fallbackTimer);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -27,6 +53,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       if (Number.isFinite(video.duration) && video.duration > 0) {
         video.currentTime = Math.max(0, video.duration - 0.01);
       }
+      setMediaVisible(true);
     };
 
     if (video.readyState >= 1) {
@@ -41,7 +68,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   useEffect(() => {
     const heroEl = heroRef.current;
-    if (!heroEl || shouldReduceMotion) return;
+    if (!heroEl || shouldReduceMotion || isMobileViewport) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -66,63 +93,89 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
     observer.observe(heroEl);
     return () => observer.disconnect();
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, isMobileViewport]);
+
+  const animateInitial = shouldReduceMotion
+    ? { opacity: 0 }
+    : { opacity: 0, y: isMobileViewport ? 12 : 16 };
+
+  const animateTarget = shouldReduceMotion
+    ? { opacity: mediaVisible ? 1 : 0 }
+    : mediaVisible
+      ? { opacity: 1, y: 0 }
+      : { opacity: 0, y: isMobileViewport ? 12 : 16 };
+
+  const animateTransition = shouldReduceMotion
+    ? { duration: 0.2 }
+    : {
+        duration: isMobileViewport ? 0.65 : 0.9,
+        delay: isMobileViewport ? 0.15 : 1.8,
+        ease: LUXURY_EASE,
+      };
 
   return (
     <section
       ref={heroRef}
       aria-label="Anusaya Textile Heritage Showroom"
-      className="relative h-screen min-h-[640px] w-full overflow-hidden bg-[#3E0711]"
+      className="hero-mobile-shell relative flex flex-col md:block md:h-screen md:min-h-[640px] w-full overflow-hidden bg-[#2B080E] md:bg-[#3E0711]"
     >
-      {/* Full-Screen Cinematic Showroom Video (Plays Once, Replays 3.5s-End on Re-Entry) */}
-      <video
-        ref={videoRef}
-        src="/videos/hero-showroom.mp4"
-        autoPlay={!shouldReduceMotion}
-        muted
-        playsInline
-        preload="auto"
-        className="absolute inset-0 h-full w-full object-cover object-top scale-[1.15] origin-top"
-      />
+      {/* Part A (Mobile ~68% / 64% on <700px height): Unobstructed Arch, Chandelier & Saree Stage | Desktop: Full-Bleed */}
+      <div className="relative flex-1 min-h-[64%] md:min-h-0 md:absolute md:inset-0 md:h-full md:w-full overflow-hidden bg-[#3E0711]">
+        <video
+          ref={videoRef}
+          src="/videos/hero-showroom.mp4"
+          autoPlay={!shouldReduceMotion}
+          muted
+          playsInline
+          loop={isMobileViewport && !shouldReduceMotion}
+          preload="auto"
+          onLoadedData={() => setMediaVisible(true)}
+          className="h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
+        />
 
-      {/* Top Gradient Scrim: Keeps Fixed Transparent Navbar Razor-Sharp Over Chandeliers */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-0 z-10 h-40 bg-gradient-to-b from-[#3E0711]/80 via-[#3E0711]/25 to-transparent"
-      />
+        {/* Subtle ~80px Top Gradient Only Behind Navbar Icons (No Darkening Wash Over Upper Image on Mobile) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-0 z-10 h-20 md:h-40 bg-gradient-to-b from-[#2B080E]/55 via-[#2B080E]/15 md:from-[#3E0711]/80 md:via-[#3E0711]/25 to-transparent"
+        />
 
-      {/* Bottom Gradient Scrim: Soft Editorial Backing Without Obscuring Center Sarees */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 inset-x-0 z-10 h-64 bg-gradient-to-t from-[#3E0711]/90 via-[#3E0711]/35 to-transparent"
-      />
+        {/* Desktop-Only Bottom Gradient Scrim Behind Overlaid Typography */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute bottom-0 inset-x-0 z-10 h-64 bg-gradient-to-t from-[#3E0711]/90 via-[#3E0711]/35 to-transparent"
+        />
+      </div>
 
-      {/* Low-Center Hero Copy & Actions (Synced With Velvet Curtain Reveal) */}
-      <div className="relative z-20 flex h-full w-full flex-col items-center justify-end px-4 pb-14 text-center sm:px-8 md:pb-16">
+      {/* Part B (Mobile Bottom ~32% / 36% on <700px height): Deep Maroon Panel Below Subject | Desktop: Transparent Bottom Overlay */}
+      <div className="relative z-20 shrink-0 min-h-[32%] [@media(max-height:699px)]:min-h-[36%] md:min-h-0 md:flex md:h-full md:w-full md:flex-col md:items-center md:justify-end bg-[#2B080E]/[0.92] md:bg-transparent px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [@media(max-height:699px)]:pt-3.5 [@media(max-height:699px)]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-8 md:pt-0 md:pb-16 text-center">
+        {/* Soft 40px Gradient Feather Above Mobile Text Panel Seam */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none md:hidden absolute -top-10 inset-x-0 h-10 bg-gradient-to-b from-transparent to-[#2B080E]/[0.92]"
+        />
+
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.9, delay: 1.8, ease: LUXURY_EASE }
-          }
-          className="flex max-w-3xl flex-col items-center"
+          initial={animateInitial}
+          animate={animateTarget}
+          transition={animateTransition}
+          className="mx-auto flex max-w-3xl w-full flex-col items-center"
         >
-          <span className="font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.28em] text-[#E4B765]">
+          <span className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.22em] md:tracking-[0.28em] text-[#E4B765]">
             HERITAGE SILK ATELIER
           </span>
 
-          <h1 className="mt-2.5 font-serif text-4xl sm:text-5xl md:text-[56px] font-medium leading-[1.08] tracking-[-0.01em] text-[#F9F1E9] drop-shadow-[0_4px_20px_rgba(62,7,17,0.7)]">
+          <h1 className="mt-[10px] md:mt-2 font-serif text-[34px] [@media(max-height:699px)]:text-[30px] sm:text-[36px] md:text-[56px] font-medium leading-[1.1] md:leading-[1.08] tracking-[-0.01em] text-[#F9F1E9] drop-shadow-[0_4px_20px_rgba(62,7,17,0.7)]">
             Woven in Heritage.{' '}
-            <span className="italic font-normal">Draped for Now.</span>
+            <span className="block italic font-normal text-[#E4B765] md:text-[#F9F1E9]">
+              Draped for Now.
+            </span>
           </h1>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+          <div className="mt-5 [@media(max-height:699px)]:mt-3.5 md:mt-6 flex w-full md:w-auto flex-col md:flex-row items-center justify-center gap-3 [@media(max-height:699px)]:gap-1.5 md:gap-4">
             <button
               type="button"
               onClick={onExploreClick}
-              className="bg-[#E4B765] px-7 py-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#3E0711] transition-colors duration-300 hover:bg-[#F9F1E9] cursor-pointer"
+              className="w-full md:w-auto h-[52px] md:h-auto rounded-[10px] md:rounded-none bg-[#E4B765] px-7 py-3 font-sans text-[13px] md:text-xs font-semibold uppercase tracking-[0.14em] md:tracking-[0.16em] text-[#2B080E] md:text-[#3E0711] transition-colors duration-300 hover:bg-[#F9F1E9] cursor-pointer"
             >
               Explore Collection
             </button>
@@ -130,9 +183,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={onWatchDrapeClick}
-              className="border border-[#F9F1E9]/70 bg-[#3E0711]/25 px-7 py-3 font-sans text-xs font-medium uppercase tracking-[0.16em] text-[#F9F1E9] backdrop-blur-xs transition-colors duration-300 hover:border-[#E4B765] hover:text-[#E4B765] cursor-pointer"
+              className="inline-flex min-h-[44px] md:min-h-0 items-center justify-center gap-1.5 bg-transparent md:border md:border-[#F9F1E9]/70 md:bg-[#3E0711]/25 px-3 md:px-7 py-2 md:py-3 font-sans text-[13px] md:text-xs font-medium tracking-[0.04em] md:uppercase md:tracking-[0.16em] text-[#F9F1E9]/85 md:text-[#F9F1E9] md:backdrop-blur-xs transition-colors duration-300 hover:text-[#E4B765] md:hover:border-[#E4B765] cursor-pointer"
             >
-              Watch Drape
+              <span>Watch Drape</span>
+              <span aria-hidden="true" className="md:hidden">→</span>
             </button>
           </div>
         </motion.div>

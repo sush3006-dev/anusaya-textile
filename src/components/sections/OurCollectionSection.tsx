@@ -17,6 +17,7 @@ import {
   type MoodSlug,
 } from '../../data/tryTheLookData';
 import type { CartItem } from '../../types/store';
+import { HeritageOriginTag } from '../ui/HeritageOriginTag';
 
 type CollectionFilterTab = 'all' | Exclude<MoodSlug, 'gifting-edit'>;
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
@@ -39,13 +40,13 @@ const FILTER_TABS: Array<{
   count: number;
   editHeading: string;
 }> = [
-  { key: 'all', label: 'All Masterpieces', count: 50, editHeading: 'All Masterpieces' },
-  { key: 'wedding-edit', label: 'Kanjivaram & Bridal', count: 10, editHeading: 'Kanjivaram & Bridal' },
-  { key: 'royal-heritage', label: 'Paithani & Royal', count: 10, editHeading: 'Paithani & Royal' },
-  { key: 'festive-mornings', label: 'Banarasi & Festive', count: 10, editHeading: 'Banarasi & Festive' },
-  { key: 'reception-party', label: 'Party & Reception', count: 10, editHeading: 'Party & Reception' },
-  { key: 'everyday-grace', label: 'Everyday Grace', count: 10, editHeading: 'Everyday Grace' },
-];
+    { key: 'all', label: 'All Masterpieces', count: 50, editHeading: 'All Masterpieces' },
+    { key: 'wedding-edit', label: 'Kanjivaram & Bridal', count: 10, editHeading: 'Kanjivaram & Bridal' },
+    { key: 'royal-heritage', label: 'Paithani & Royal', count: 10, editHeading: 'Paithani & Royal' },
+    { key: 'festive-mornings', label: 'Banarasi & Festive', count: 10, editHeading: 'Banarasi & Festive' },
+    { key: 'reception-party', label: 'Party & Reception', count: 10, editHeading: 'Party & Reception' },
+    { key: 'everyday-grace', label: 'Everyday Grace', count: 10, editHeading: 'Everyday Grace' },
+  ];
 
 function mapExternalCategoryToTab(category: string | null): CollectionFilterTab {
   if (!category) return 'all';
@@ -150,12 +151,24 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
     return filtered;
   }, [allSarees, selectedTab, searchQuery, sortBy]);
 
+  const [isPhoneViewport, setIsPhoneViewport] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const sync = () => setIsPhoneViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const defaultVisibleLimit = isPhoneViewport ? 6 : 8;
+
   const visibleSarees = useMemo(
     () =>
       showAll
         ? filteredAndSortedSarees
-        : filteredAndSortedSarees.slice(0, 8),
-    [filteredAndSortedSarees, showAll]
+        : filteredAndSortedSarees.slice(0, defaultVisibleLimit),
+    [filteredAndSortedSarees, showAll, defaultVisibleLimit]
   );
 
   const showToast = (
@@ -242,35 +255,35 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
     <section
       id="collection-catalog"
       aria-labelledby="collection-catalog-heading"
-      className="scroll-mt-20 relative w-full bg-[#F9F3EE] pb-12"
+      className="scroll-mt-20 relative w-full bg-[#F9F3EE] pb-14 sm:pb-16 md:pb-12"
     >
       {/* 1 & 2. Compact Architectural Luxury Atelier Header Zone */}
       <div
-        className="relative overflow-hidden pt-9 pb-5 px-6"
+        className="relative overflow-hidden pt-14 pb-5 px-5 sm:px-6 md:pt-9"
         style={{
           backgroundColor: '#F9F3EE',
           backgroundImage:
             'radial-gradient(ellipse at 50% 35%, rgba(228, 183, 101, 0.14) 0%, transparent 65%)',
         }}
       >
-        {/* Subtle Woven Silk-Linen Micro-Texture (3% Opacity) */}
+        {/* Subtle Woven Silk-Linen Micro-Texture (Desktop/Tablet Only) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
+          className="pointer-events-none hidden md:block absolute inset-0 opacity-[0.03]"
           style={{
             backgroundImage:
               'repeating-linear-gradient(0deg, #3E0711 0px, #3E0711 1px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, #C9963B 0px, #C9963B 1px, transparent 1px, transparent 10px)',
           }}
         />
 
-        {/* Subtle Corner Architectural Temple-Border Hairlines */}
+        {/* Subtle Corner Architectural Temple-Border Hairlines (Desktop Only) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-3.5 h-3.5 border-t border-x border-[#C9963B]/25"
+          className="pointer-events-none hidden md:block absolute inset-x-6 sm:inset-x-12 top-3.5 h-3.5 border-t border-x border-[#C9963B]/25"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 sm:inset-x-12 bottom-2.5 h-3.5 border-b border-x border-[#C9963B]/25"
+          className="pointer-events-none hidden md:block absolute inset-x-6 sm:inset-x-12 bottom-2.5 h-3.5 border-b border-x border-[#C9963B]/25"
         />
 
         {/* Top Antique-Gold Hairline & Centered Diamond Filigree */}
@@ -333,30 +346,30 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
             </div>
 
             {/* Burnished Gold-Bronze Eyebrow */}
-            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#9A702C]">
+            <p className="font-sans text-[12px] md:text-[10.5px] font-semibold uppercase tracking-[0.12em] md:tracking-[0.22em] text-[#9A702C]">
               HANDWOVEN HEIRLOOMS
             </p>
 
             {/* Editorial Serif Title */}
             <h2
               id="collection-catalog-heading"
-              className="mt-1 font-serif text-[32px] sm:text-[42px] font-normal leading-[1.06] text-[#2B080E] [text-shadow:0_2px_18px_rgba(201,150,59,0.2)]"
+              className="mt-1 font-serif text-[28px] sm:text-[32px] md:text-[42px] font-normal leading-[1.08] text-[#2B080E] [text-shadow:0_2px_18px_rgba(201,150,59,0.2)]"
             >
               Our <em className="italic font-normal">Collection.</em>
             </h2>
 
             {/* Compact Subtitle */}
-            <p className="mx-auto mt-1.5 max-w-[560px] font-sans text-[13px] leading-relaxed text-[#5C4D46]">
+            <p className="mx-auto mt-1.5 max-w-[560px] font-sans text-[15px] leading-[1.6] md:text-[13px] md:leading-relaxed text-[#5C4D46]">
               Fifty single-loom masterpieces curated across five timeless traditions.
               Select any saree to style it head-to-toe.
             </p>
           </motion.div>
 
-          {/* 3. Luxury Curated Collection Pill Bar (Inline Counter Badges) */}
+          {/* 3. Luxury Curated Collection Pill Bar (Horizontally Scrollable Snap Row on Mobile) */}
           <div
             role="tablist"
             aria-label="Filter saree collections"
-            className="mt-5 flex flex-wrap items-center justify-center gap-2.5"
+            className="mobile-scroll-fade md:[mask-image:none] md:[-webkit-mask-image:none] mt-5 flex flex-nowrap md:flex-wrap overflow-x-auto no-scrollbar snap-x snap-mandatory md:snap-none items-center justify-start md:justify-center gap-2 md:gap-2.5 pb-1 -mx-5 px-5 scroll-px-5 sm:-mx-6 sm:px-6 sm:scroll-px-6 md:mx-0 md:px-0 md:pb-0"
           >
             {FILTER_TABS.map((tab) => {
               const isActive = selectedTab === tab.key;
@@ -370,19 +383,18 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
                     setSelectedTab(tab.key);
                     setShowAll(false);
                   }}
-                  className={`group/pill inline-flex h-[40px] items-center gap-[8px] rounded-full px-[18px] font-sans text-[13px] font-medium tracking-[0.02em] transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`group/pill snap-start inline-flex h-[36px] md:h-auto md:min-h-[40px] shrink-0 items-center gap-[8px] rounded-full px-3.5 md:px-[18px] font-sans text-[12px] md:text-[13px] font-medium tracking-[0.06em] md:tracking-[0.02em] transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'border border-[#C9963B] bg-[#3E0711] text-[#F9F1E9] shadow-[0_6px_16px_rgba(62,7,17,0.16)]'
-                      : 'border border-[#DFC498] bg-white/85 text-[#3E0711] hover:-translate-y-0.5 hover:border-[#3E0711]/70 hover:bg-white'
-                  }`}
+                    ? 'border border-[#C9963B] bg-[#3E0711] text-[#F9F1E9] shadow-[0_6px_16px_rgba(62,7,17,0.16)]'
+                    : 'border border-[#DFC498] bg-white/85 text-[#3E0711] hover:-translate-y-0.5 hover:border-[#3E0711]/70 hover:bg-white'
+                    }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded-full px-[8px] py-[2px] font-sans text-[11px] font-medium leading-[1.2] transition-colors duration-200 [font-variant-numeric:tabular-nums] ${
-                      isActive
-                        ? 'border border-[#E4B765]/35 bg-[#E4B765]/[0.18] text-[#E4B765]'
-                        : 'border border-transparent bg-[#F4EBE3] text-[#7A6356] group-hover/pill:border-[#C9963B]/35 group-hover/pill:bg-[#E4B765]/[0.18] group-hover/pill:text-[#3E0711]'
-                    }`}
+                    className={`rounded-full px-[8px] py-[2px] font-sans text-[11px] font-medium leading-[1.2] transition-colors duration-200 [font-variant-numeric:tabular-nums] ${isActive
+                      ? 'border border-[#E4B765]/35 bg-[#E4B765]/[0.18] text-[#E4B765]'
+                      : 'border border-transparent bg-[#F4EBE3] text-[#7A6356] group-hover/pill:border-[#C9963B]/35 group-hover/pill:bg-[#E4B765]/[0.18] group-hover/pill:text-[#3E0711]'
+                      }`}
                   >
                     {tab.count}
                   </span>
@@ -407,8 +419,8 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
         </div>
       </div>
 
-      {/* Main Compact 4x2 Grid Container (max-width: 1280px) */}
-      <div className="mx-auto max-w-[1280px] px-6">
+      {/* Main Compact Grid Container (max-width: 1280px) */}
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-6">
         {/* Atelier Metadata Bar + Top-Right "View All" Toggle */}
         <div className="flex flex-col gap-2.5 border-b border-[#EADFD6] pb-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Left: Active Collection Italic Serif Title + Pure Handloom Certified Badge */}
@@ -467,15 +479,15 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
               <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#3E0711]" />
             </div>
 
-            {/* Top-Right View All / Show Less Pill Button */}
-            {filteredAndSortedSarees.length > 8 && (
+            {/* Top-Right View All / Show Less Pill Button (Tablet & Desktop; Mobile Renders Below Grid) */}
+            {filteredAndSortedSarees.length > defaultVisibleLimit && (
               <button
                 type="button"
                 onClick={() => setShowAll((prev) => !prev)}
-                className="rounded-full bg-[#3E0711] px-[18px] py-2 font-sans text-xs font-medium text-[#F9F1E9] shadow-xs transition-colors hover:bg-[#520B18] cursor-pointer whitespace-nowrap"
+                className="hidden sm:inline-flex rounded-full bg-[#3E0711] px-[18px] py-2 font-sans text-xs font-medium text-[#F9F1E9] shadow-xs transition-colors hover:bg-[#520B18] cursor-pointer whitespace-nowrap"
               >
                 {showAll
-                  ? 'Show Less (8)'
+                  ? `Show Less (${defaultVisibleLimit})`
                   : `View All (${filteredAndSortedSarees.length})`}
               </button>
             )}
@@ -503,143 +515,161 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {visibleSarees.map((look) => {
-              const sareeSpot = look.hotspots[0];
-              const craftBadge = getCraftBadge(look);
-              const isWishlisted = wishlistIds.includes(look.id);
-              const isInCart = cartItems.some((item) =>
-                item.id.startsWith(`${look.id}-piece-1-`)
-              );
-              const fabricSubtitle =
-                sareeSpot.subtitle.split('·')[0]?.trim() ||
-                TRY_THE_LOOK_MOODS[look.moodSlug].title;
+          <>
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4 lg:gap-4">
+              {visibleSarees.map((look) => {
+                const sareeSpot = look.hotspots[0];
+                const craftBadge = getCraftBadge(look);
+                const isWishlisted = wishlistIds.includes(look.id);
+                const isInCart = cartItems.some((item) =>
+                  item.id.startsWith(`${look.id}-piece-1-`)
+                );
+                const fabricSubtitle =
+                  sareeSpot.subtitle.split('·')[0]?.trim() ||
+                  TRY_THE_LOOK_MOODS[look.moodSlug].title;
 
-              return (
-                <article
-                  key={look.id}
-                  onClick={() => onTryLook(look.moodSlug, look.lookNumber - 1)}
-                  className="group flex flex-col rounded-[14px] border border-[#EAE0D8] bg-white p-[10px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(43,8,14,0.07)] cursor-pointer"
-                >
-                  {/* Compact Studio Image Container (height: 210px, object-contain, padding: 8px) */}
-                  <div className="relative h-[196px] sm:h-[212px] w-full overflow-hidden rounded-[10px] bg-[#F6EFEA] p-2">
-                    {!failedImages[look.modelImage] ? (
-                      <img
-                        src={look.modelImage}
-                        alt={look.title}
-                        loading="lazy"
-                        draggable={false}
-                        onError={() =>
-                          setFailedImages((prev) => ({
-                            ...prev,
-                            [look.modelImage]: true,
-                          }))
-                        }
-                        className="h-full w-full object-contain object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] select-none"
+                return (
+                  <article
+                    key={look.id}
+                    onClick={() => onTryLook(look.moodSlug, look.lookNumber - 1)}
+                    className="group flex flex-col rounded-[14px] border border-[#EAE0D8] bg-white p-[10px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(43,8,14,0.07)] cursor-pointer"
+                  >
+                    {/* Studio Image Container (3:4 on Phones, Compact 212px on Tablet/Desktop) */}
+                    <div className="relative aspect-[3/4] sm:aspect-auto sm:h-[212px] w-full overflow-hidden rounded-[10px] bg-[#F6EFEA] p-2">
+                      {!failedImages[look.modelImage] ? (
+                        <img
+                          src={look.modelImage}
+                          alt={look.title}
+                          loading="lazy"
+                          draggable={false}
+                          onError={() =>
+                            setFailedImages((prev) => ({
+                              ...prev,
+                              [look.modelImage]: true,
+                            }))
+                          }
+                          className="h-full w-full object-contain object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] select-none"
+                        />
+                      ) : (
+                        <div
+                          className="flex h-full w-full flex-col justify-end rounded-lg p-3 text-[#F9F1E9]"
+                          style={{ backgroundImage: look.fallbackGradient }}
+                        >
+                          <span className="font-sans text-[11px] uppercase tracking-[0.12em] text-[#E4B765]">
+                            {look.weaveType}
+                          </span>
+                          <span className="mt-0.5 font-serif text-sm leading-snug line-clamp-2">
+                            {look.title}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Bottom-Left Woven Heritage Origin Badge */}
+                      <HeritageOriginTag
+                        items={[craftBadge]}
+                        showIcon={false}
+                        radiusClassName="rounded-[6px] sm:rounded-full"
                       />
-                    ) : (
-                      <div
-                        className="flex h-full w-full flex-col justify-end rounded-lg p-3 text-[#F9F1E9]"
-                        style={{ backgroundImage: look.fallbackGradient }}
-                      >
-                        <span className="font-sans text-[9px] uppercase tracking-[0.14em] text-[#E4B765]">
-                          {look.weaveType}
-                        </span>
-                        <span className="mt-0.5 font-serif text-sm leading-snug">
-                          {look.title}
-                        </span>
-                      </div>
-                    )}
 
-                    {/* Top-Left Champagne-Gold Craft Badge */}
-                    <span className="pointer-events-none absolute top-2 left-2 z-10 rounded px-2 py-0.5 bg-[#DFC498] font-sans text-[9.5px] font-bold uppercase tracking-[0.07em] text-[#3E0711] shadow-xs">
-                      {craftBadge}
-                    </span>
-
-                    {/* Top-Right Circular Wishlist Heart Toggle */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleWishlist(look.id);
-                      }}
-                      aria-label={
-                        isWishlisted
-                          ? `Remove ${look.title} from wishlist`
-                          : `Save ${look.title} to wishlist`
-                      }
-                      className="absolute top-2 right-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#3E0711] shadow-[0_3px_10px_rgba(43,8,14,0.12)] transition-transform duration-200 hover:scale-105 cursor-pointer"
-                    >
-                      <Heart
-                        className={`h-3.5 w-3.5 transition-colors ${
-                          isWishlisted
-                            ? 'fill-[#3E0711] text-[#3E0711]'
-                            : 'text-[#3E0711]'
-                        }`}
-                      />
-                    </button>
-
-                    {/* Subtle Hover Quick-Action Pill */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-2 z-10 flex justify-center opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#3E0711]/92 px-3 py-1 font-sans text-[10px] font-medium tracking-[0.08em] text-[#F9F1E9] shadow-md backdrop-blur-sm">
-                        <Sparkles className="h-2.5 w-2.5 text-[#E4B765]" />
-                        <span>Try the Look</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Compact Footer Typography & Reversible Add/Remove Pill */}
-                  <div className="mt-2.5 flex flex-1 flex-col justify-between px-0.5">
-                    <div>
-                      <p className="truncate font-sans text-[11px] text-[#8C7A70]">
-                        {look.weaveType} · {fabricSubtitle}
-                      </p>
-                      <h3
-                        title={look.title}
-                        className="mt-0.5 truncate font-serif text-[14px] sm:text-[15px] font-medium leading-snug text-[#2B080E] transition-colors group-hover:text-[#3E0711]"
-                      >
-                        {look.title}
-                      </h3>
-                    </div>
-
-                    {/* Bottom Price & Reversible Cart Toggle Row */}
-                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#F2E9E1] pt-2">
-                      <span className="tabular-price font-sans text-[14px] font-bold text-[#2B080E]">
-                        {formatINR(sareeSpot.price)}
-                      </span>
-
+                      {/* Top-Right Circular Wishlist Heart Toggle */}
                       <button
                         type="button"
-                        onClick={(e) => handleToggleCartSaree(e, look)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleWishlist(look.id);
+                        }}
                         aria-label={
-                          isInCart
-                            ? `Remove ${sareeSpot.name} from bag`
-                            : `Add ${sareeSpot.name} to bag`
+                          isWishlisted
+                            ? `Remove ${look.title} from wishlist`
+                            : `Save ${look.title} to wishlist`
                         }
-                        className={`group/add inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3 font-sans text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          isInCart
+                        className="absolute top-2 right-2 z-10 inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-white text-[#3E0711] shadow-[0_3px_10px_rgba(43,8,14,0.12)] transition-transform duration-200 hover:scale-105 cursor-pointer"
+                      >
+                        <Heart
+                          className={`h-4 w-4 sm:h-3.5 sm:w-3.5 transition-colors ${isWishlisted
+                            ? 'fill-[#3E0711] text-[#3E0711]'
+                            : 'text-[#3E0711]'
+                            }`}
+                        />
+                      </button>
+
+                      {/* Subtle Hover Quick-Action Pill */}
+                      <div className="pointer-events-none hidden sm:flex absolute inset-x-0 bottom-12 z-10 justify-center opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#3E0711]/92 px-3 py-1 font-sans text-[10px] font-medium tracking-[0.08em] text-[#F9F1E9] shadow-md backdrop-blur-sm">
+                          <Sparkles className="h-2.5 w-2.5 text-[#E4B765]" />
+                          <span>Try the Look</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Footer Typography & Full-Width Mobile Add Button */}
+                    <div className="mt-2.5 flex flex-1 flex-col justify-between px-0.5">
+                      <div>
+                        <p className="truncate font-sans text-[12px] md:text-[11px] text-[#8C7A70]">
+                          {look.weaveType} · {fabricSubtitle}
+                        </p>
+                        <h3
+                          title={look.title}
+                          aria-label={look.title}
+                          className="mt-0.5 line-clamp-2 md:truncate font-serif text-[15px] font-medium leading-snug text-[#2B080E] transition-colors group-hover:text-[#3E0711]"
+                        >
+                          {look.title}
+                        </h3>
+                      </div>
+
+                      {/* Bottom Price & Reversible Cart Toggle Row */}
+                      <div className="mt-2 flex flex-col items-stretch gap-2 border-t border-[#F2E9E1] pt-2 md:flex-row md:items-center md:justify-between">
+                        <span className="tabular-price font-sans text-[15px] md:text-[14px] font-semibold md:font-bold text-[#2B080E]">
+                          {formatINR(sareeSpot.price)}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={(e) => handleToggleCartSaree(e, look)}
+                          aria-label={
+                            isInCart
+                              ? `Remove ${sareeSpot.name} from bag`
+                              : `Add ${sareeSpot.name} to bag`
+                          }
+                          className={`group/add inline-flex h-[40px] w-full md:h-8 md:w-auto items-center justify-center gap-1.5 rounded-full px-3 font-sans text-[12px] md:text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${isInCart
                             ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222] hover:text-white'
                             : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
-                        }`}
-                      >
-                        {isInCart ? (
-                          <>
-                            <span className="group-hover/add:hidden">✓ Added</span>
-                            <span className="hidden group-hover/add:inline">✕ Remove</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingCart className="h-3 w-3 stroke-[2]" />
-                            <span>Add</span>
-                          </>
-                        )}
-                      </button>
+                            }`}
+                        >
+                          {isInCart ? (
+                            <>
+                              <span className="group-hover/add:hidden">✓ Added</span>
+                              <span className="hidden group-hover/add:inline">✕ Remove</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingCart className="h-3.5 w-3.5 md:h-3 md:w-3 stroke-[2]" />
+                              <span>Add</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Mobile Full-Width View All Toggle Below Grid (< 640px Only) */}
+            {filteredAndSortedSarees.length > defaultVisibleLimit && (
+              <div className="mt-5 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowAll((prev) => !prev)}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#3E0711] bg-transparent px-5 font-sans text-[13px] font-semibold text-[#3E0711] transition-colors hover:bg-[#3E0711] hover:text-[#F9F1E9] cursor-pointer"
+                >
+                  {showAll
+                    ? `Show Fewer (${defaultVisibleLimit})`
+                    : `View All ${filteredAndSortedSarees.length} Sarees`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -654,7 +684,7 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.25, ease: LUXURY_EASE }}
-            className="fixed bottom-4 sm:bottom-5 left-1/2 z-[65] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-[#E4B765]/75 bg-[#2B080E]/95 px-4 py-2.5 text-[#F9F1E9] shadow-[0_14px_34px_rgba(43,8,14,0.38)] backdrop-blur-md"
+            className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 z-[65] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-[#E4B765]/75 bg-[#2B080E]/95 px-4 py-2.5 text-[#F9F1E9] shadow-[0_14px_34px_rgba(43,8,14,0.38)] backdrop-blur-md"
           >
             <div className="flex min-w-0 items-center gap-2">
               <Check className="h-4 w-4 shrink-0 text-[#E4B765]" />

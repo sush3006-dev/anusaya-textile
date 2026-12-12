@@ -20,6 +20,7 @@ import {
 } from '../../data/tryTheLookData';
 import type { CartItem } from '../../types/store';
 import { AnusayaLuxuryBag, SilkGiftBoxVisual } from './AnusayaLuxuryBag';
+import { HeritageOriginTag } from '../ui/HeritageOriginTag';
 
 interface TryTheLookSectionProps {
   activeMood: MoodSlug;
@@ -145,7 +146,7 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
   initialLookIndex = 0,
   transitionTick,
   cartItems,
-  onSelectMood: _onSelectMood,
+  onSelectMood,
   onAddItemsToCart,
   onRemoveItemsFromCart,
   onOpenCart,
@@ -167,6 +168,7 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
 
   // Custom Luxury Bag, Dual-Direction Flight State & 3.5s Undo Snackbar
   const [bagVisible, setBagVisible] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [bagBounceTick, setBagBounceTick] = useState(0);
   const [flyingClones, setFlyingClones] = useState<FlyingClone[]>([]);
   const [undoToast, setUndoToast] = useState<UndoToastState | null>(null);
@@ -198,6 +200,16 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
     () => activeLook.hotspots.slice(0, 3) as [LookHotspot, LookHotspot, LookHotspot],
     [activeLook]
   );
+
+  // Show sticky mobile action bar only after scrolling past the Hero section
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolledPastHero(window.scrollY >= 460);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Clean up timers on unmount
   useEffect(() => {
@@ -282,6 +294,13 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
   const totalTrackablePieces = displayedSpots.length + (isGiftingMood ? 1 : 0);
   const remainingCount = remainingSpots.length + (needGiftBox ? 1 : 0);
   const addedPieceCount = totalTrackablePieces - remainingCount;
+
+  const fullLookPrice = useMemo(
+    () =>
+      displayedSpots.reduce((sum, spot) => sum + spot.price, 0) +
+      (isGiftingMood ? 650 : 0),
+    [displayedSpots, isGiftingMood]
+  );
 
   const remainingPrice = useMemo(() => {
     const spotsSum = remainingSpots.reduce((sum, spot) => sum + spot.price, 0);
@@ -438,11 +457,11 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
           const sourceRect = sourceEl
             ? sourceEl.getBoundingClientRect()
             : {
-                left: targetX + 120,
-                top: targetY - 220,
-                width: 96,
-                height: 112,
-              };
+              left: targetX + 120,
+              top: targetY - 220,
+              width: 96,
+              height: 112,
+            };
 
           const startX = sourceRect.left + sourceRect.width / 2;
           const startY = sourceRect.top + sourceRect.height / 2;
@@ -725,31 +744,31 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
     <section
       id="try-the-look"
       aria-labelledby="try-look-heading"
-      className="scroll-mt-24 relative w-full overflow-hidden pt-10 pb-16 md:pt-14 md:pb-20 px-6 md:px-12 lg:px-16"
+      className="scroll-mt-24 relative w-full overflow-hidden py-14 sm:py-16 md:pt-14 md:pb-20 px-5 sm:px-6 md:px-12 lg:px-16"
       style={{
         backgroundColor: '#F9F3EE',
         backgroundImage:
           'radial-gradient(ellipse at 50% 30%, rgba(228, 183, 101, 0.14) 0%, transparent 65%)',
       }}
     >
-      {/* Subtle Woven Silk-Grid Micro-Texture (3.5% Opacity) */}
+      {/* Subtle Woven Silk-Grid Micro-Texture (3.5% Opacity, Desktop/Tablet Only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.035]"
+        className="pointer-events-none hidden md:block absolute inset-0 opacity-[0.035]"
         style={{
           backgroundImage:
             'repeating-linear-gradient(0deg, #3E0711 0px, #3E0711 1px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, #C9963B 0px, #C9963B 1px, transparent 1px, transparent 10px)',
         }}
       />
 
-      {/* Corner Architectural Temple-Border Hairlines */}
+      {/* Corner Architectural Temple-Border Hairlines (Hidden on Phones for Calm Layout) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-4 h-4 border-t border-x border-[#C9963B]/25"
+        className="pointer-events-none hidden md:block absolute inset-x-6 sm:inset-x-12 top-4 h-4 border-t border-x border-[#C9963B]/25"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 sm:inset-x-12 bottom-4 h-4 border-b border-x border-[#C9963B]/25"
+        className="pointer-events-none hidden md:block absolute inset-x-6 sm:inset-x-12 bottom-4 h-4 border-b border-x border-[#C9963B]/25"
       />
 
       {/* Top Architectural Border & Centered Antique-Gold Diamond Filigree */}
@@ -821,22 +840,71 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                   <span aria-hidden="true" className="h-px w-[36px] bg-[#C9963B]" />
                 </div>
 
-                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A702C]">
+                <p className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em] md:text-[11px] md:tracking-[0.22em] text-[#9A702C]">
                   STYLED HEAD TO TOE
                 </p>
 
                 <h2
                   id="try-look-heading"
-                  className="mt-2 font-serif text-[40px] sm:text-[52px] font-normal leading-[1.06] text-[#2B080E] [text-shadow:0_2px_18px_rgba(201,150,59,0.2)]"
+                  className="mt-2 font-serif text-[28px] sm:text-[32px] md:text-[52px] font-normal leading-[1.08] text-[#2B080E] [text-shadow:0_2px_18px_rgba(201,150,59,0.2)]"
                 >
                   Try the <em className="italic font-normal">Look.</em>
                 </h2>
 
-                <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] leading-relaxed text-[#5C4D46]">
+                <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] leading-[1.6] text-[#5C4D46]">
                   {isGiftingMood
                     ? 'All fifty signature looks, curated for timeless gifting. Tap a look to customize your gift box.'
-                    : 'Ten looks, styled head to toe. Tap a look to see the pieces.'}
+                    : activeMood === 'bridal-edit'
+                      ? 'Five ceremonial bridal looks, styled head to toe. Tap a look to see the pieces.'
+                      : 'Ten looks, styled head to toe. Tap a look to see the pieces.'}
                 </p>
+
+                {/* Manual Mood Switcher Tabs Including Bridal Edit (Single Horizontal Snap Row on Mobile) */}
+                <div
+                  role="tablist"
+                  aria-label="Browse styled moods in Try the Look"
+                  className="mobile-scroll-fade md:[mask-image:none] md:[-webkit-mask-image:none] mt-5 md:mt-6 flex flex-nowrap md:flex-wrap overflow-x-auto no-scrollbar snap-x snap-mandatory md:snap-none items-center justify-start md:justify-center gap-2 pb-2 -mx-5 px-5 scroll-px-5 sm:-mx-6 sm:px-6 sm:scroll-px-6 md:mx-0 md:px-0 md:pb-0"
+                >
+                  {(
+                    [
+                      'wedding-edit',
+                      'bridal-edit',
+                      'festive-mornings',
+                      'royal-heritage',
+                      'reception-party',
+                      'everyday-grace',
+                      'gifting-edit',
+                    ] as MoodSlug[]
+                  ).map((slug) => {
+                    const meta = TRY_THE_LOOK_MOODS[slug];
+                    const count = tryTheLookByMood[slug].length;
+                    const isSelected = slug === activeMood;
+
+                    return (
+                      <button
+                        key={slug}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => onSelectMood(slug)}
+                        className={`snap-start inline-flex h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 md:px-4 font-sans text-[12px] font-medium tracking-[0.06em] md:tracking-[0.02em] whitespace-nowrap transition-all duration-200 cursor-pointer ${isSelected
+                          ? 'border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] shadow-[0_8px_18px_-8px_rgba(62,7,17,0.45)]'
+                          : 'border-[#DFC498]/75 bg-white text-[#3E0711] hover:border-[#3E0711]/55 hover:bg-[#F5EBE1]'
+                          }`}
+                      >
+                        <span>{meta.title}</span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold [font-variant-numeric:tabular-nums] ${isSelected
+                            ? 'border border-[#E4B765]/40 bg-[#E4B765]/20 text-[#E4B765]'
+                            : 'bg-[#F4EBE3] text-[#7A6356]'
+                            }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </motion.div>
             ) : (
               <motion.div
@@ -940,7 +1008,7 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                       }
                     }}
                     onPanEnd={handleCarouselPanEnd}
-                    className="relative flex h-[430px] sm:h-[500px] lg:h-[540px] w-full items-center justify-center overflow-hidden select-none touch-pan-y focus:outline-none"
+                    className="relative mx-auto flex aspect-[4/5] w-full max-w-[360px] rounded-[20px] border border-[#E6DCD4]/80 bg-[#FBF6F0] md:max-w-none md:aspect-auto md:rounded-none md:border-0 md:bg-transparent md:h-[500px] lg:h-[540px] items-center justify-center overflow-hidden select-none touch-pan-y focus:outline-none"
                   >
                     {looks.map((look, index) => {
                       const offset = getCircularOffset(
@@ -985,7 +1053,7 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             ease: LUXURY_EASE,
                           }}
                           style={{ zIndex, filter: blurValue }}
-                          className="absolute bottom-4 flex h-[390px] sm:h-[460px] lg:h-[500px] w-[230px] sm:w-[270px] lg:w-[305px] flex-col items-center justify-end"
+                          className={`${isCenter ? 'flex' : 'hidden md:flex'} absolute bottom-3 md:bottom-4 h-[90%] w-[86%] md:h-[460px] lg:h-[500px] md:w-[270px] lg:w-[305px] flex-col items-center justify-end`}
                         >
                           <button
                             type="button"
@@ -1003,11 +1071,25 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             }
                             className="group relative flex h-full w-full items-end justify-center focus:outline-none cursor-pointer"
                           >
-                            {/* Collection Origin Pill on Active Mannequin (Gifting Edit) */}
-                            {isCenter && isGiftingMood && look.originMoodTitle && (
-                              <span className="pointer-events-none absolute -top-2 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#E5D9D0] bg-white px-3 py-1 font-sans text-[9px] font-semibold uppercase tracking-[0.18em] text-[#3E0711] whitespace-nowrap shadow-[0_2px_10px_rgba(62,7,17,0.08)]">
-                                FROM {look.originMoodTitle.toUpperCase()}
-                              </span>
+                            {/* Woven Heritage Origin Pill Inside Bottom-Left of Active Look Stage */}
+                            {isCenter && (
+                              <HeritageOriginTag
+                                key={`look-origin-${look.id}`}
+                                items={
+                                  isGiftingMood && look.originMoodTitle
+                                    ? [
+                                        `From ${look.originMoodTitle}`,
+                                        look.weaveType,
+                                      ]
+                                    : [look.weaveType]
+                                }
+                                compactItems={[
+                                  isGiftingMood && look.originMoodTitle
+                                    ? look.originMoodTitle
+                                    : look.weaveType,
+                                ]}
+                                positionClassName="bottom-[76px] left-3 md:bottom-4 md:left-4"
+                              />
                             )}
 
                             {/* Soft Subtle Studio Floor Shadow */}
@@ -1034,21 +1116,38 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             />
 
                             {isCenter && (
-                              <span className="pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#3E0711] px-4 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#F9F1E9] shadow-[0_8px_22px_rgba(62,7,17,0.22)] transition-all duration-300 group-hover:bg-[#520a18] group-hover:-translate-y-0.5 whitespace-nowrap">
-                                TAP TO INSPECT PIECES
-                              </span>
+                              <>
+                                {/* Mobile Overlaid Title & Tap Hint Inside 4:5 Hero Frame */}
+                                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 rounded-b-[16px] bg-gradient-to-t from-[#2B080E]/92 via-[#2B080E]/65 to-transparent px-4 pt-8 pb-3 text-left md:hidden">
+                                  <p className="font-serif text-[18px] leading-snug text-[#F9F1E9] line-clamp-2">
+                                    {look.title}
+                                  </p>
+                                  <div className="mt-1 flex items-center justify-between gap-2">
+                                    <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-[#E4B765]">
+                                      {look.weaveType}
+                                    </span>
+                                    <span className="font-sans text-[12px] font-semibold text-[#F9F1E9] tabular-price">
+                                      {formatINR(fullLookPrice)}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <span className="pointer-events-none hidden md:inline-flex absolute bottom-14 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#3E0711] px-4 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#F9F1E9] shadow-[0_8px_22px_rgba(62,7,17,0.22)] transition-all duration-300 group-hover:bg-[#520a18] group-hover:-translate-y-0.5 whitespace-nowrap">
+                                  TAP TO INSPECT PIECES
+                                </span>
+                              </>
                             )}
                           </button>
                         </motion.div>
                       );
                     })}
 
-                    {/* Clean White Circular Navigation Arrows */}
+                    {/* Clean White Circular Navigation Arrows (44px+ on Mobile) */}
                     <button
                       type="button"
                       onClick={goToPrevLook}
                       aria-label="Previous look"
-                      className="absolute left-1 sm:left-3 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E6DCD4] bg-white text-[#3E0711] shadow-[0_4px_14px_rgba(62,7,17,0.08)] transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-white cursor-pointer"
+                      className="absolute left-2 sm:left-3 z-40 inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full border border-[#E6DCD4] bg-white text-[#3E0711] shadow-[0_4px_14px_rgba(62,7,17,0.08)] transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-white cursor-pointer"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -1057,17 +1156,54 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                       type="button"
                       onClick={goToNextLook}
                       aria-label="Next look"
-                      className="absolute right-1 sm:right-3 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E6DCD4] bg-white text-[#3E0711] shadow-[0_4px_14px_rgba(62,7,17,0.08)] transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-white cursor-pointer"
+                      className="absolute right-2 sm:right-3 z-40 inline-flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full border border-[#E6DCD4] bg-white text-[#3E0711] shadow-[0_4px_14px_rgba(62,7,17,0.08)] transition-colors hover:border-[#3E0711] hover:bg-[#3E0711] hover:text-white cursor-pointer"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>
                   </motion.div>
 
                   {/* Bottom Look Counter */}
-                  <div className="mt-2 flex items-center justify-center gap-3">
-                    <span className="tabular-price font-sans text-xs font-medium tracking-[0.16em] text-[#6E5D54]">
-                      {activeLookIndex + 1} / {looks.length}
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    <span className="tabular-price rounded-full border border-[#E5D9D0] bg-white px-3 py-1 font-sans text-[12px] font-semibold tracking-[0.12em] text-[#3E0711] md:border-0 md:bg-transparent md:px-0 md:py-0 md:text-xs md:font-medium md:tracking-[0.16em] md:text-[#6E5D54]">
+                      Look {activeLookIndex + 1} of {looks.length}
                     </span>
+                  </div>
+
+                  {/* Mobile Horizontal Square Thumbnail Strip (56px Squares, 8px Gap, Snap Row < 768px) */}
+                  <div
+                    aria-label="Quick select look thumbnail"
+                    className="mobile-scroll-fade mt-3 flex flex-nowrap overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-1 -mx-5 px-5 scroll-px-5 sm:-mx-6 sm:px-6 sm:scroll-px-6 md:hidden"
+                  >
+                    {looks.map((look, index) => {
+                      const isSelected = index === activeLookIndex;
+                      return (
+                        <button
+                          key={`mobile-look-thumb-${look.id}`}
+                          type="button"
+                          onClick={() => setActiveLookIndex(index)}
+                          aria-label={`Select look ${index + 1}: ${look.title}`}
+                          aria-pressed={isSelected}
+                          className={`snap-start relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border bg-[#F6EFEA] p-0.5 transition-all cursor-pointer ${isSelected
+                            ? 'border-[#C9963B] bg-white ring-2 ring-[#C9963B] shadow-sm'
+                            : 'border-[#E5D9D0] opacity-85 hover:opacity-100'
+                            }`}
+                        >
+                          {!failedImages[look.modelImage] ? (
+                            <img
+                              src={look.modelImage}
+                              alt={look.title}
+                              loading="lazy"
+                              className="h-full w-full rounded-lg object-contain object-bottom"
+                            />
+                          ) : (
+                            <div
+                              className="h-full w-full rounded-lg"
+                              style={{ backgroundImage: look.fallbackGradient }}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </motion.div>
               ) : (
@@ -1082,9 +1218,14 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-center gap-2.5">
                     {isGiftingMood && activeLook.originMoodTitle && (
-                      <span className="inline-flex items-center rounded-full border border-[#E5D9D0] bg-white px-3.5 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3E0711] shadow-xs">
-                        FROM {activeLook.originMoodTitle.toUpperCase()}
-                      </span>
+                      <HeritageOriginTag
+                        inline
+                        items={[
+                          `From ${activeLook.originMoodTitle}`,
+                          activeLook.weaveType,
+                        ]}
+                        compactItems={[activeLook.originMoodTitle]}
+                      />
                     )}
                     <button
                       type="button"
@@ -1109,9 +1250,8 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                     onPointerUp={handleTurntablePointerUp}
                     onPointerCancel={handleTurntablePointerUp}
                     style={{ perspective: 1100 }}
-                    className={`relative flex h-[430px] sm:h-[500px] lg:h-[540px] w-full max-w-[400px] items-end justify-center select-none touch-none ${
-                      isDraggingTurntable ? 'cursor-grabbing' : 'cursor-grab'
-                    }`}
+                    className={`relative flex h-[380px] sm:h-[460px] md:h-[500px] lg:h-[540px] w-full max-w-[400px] items-end justify-center select-none touch-none ${isDraggingTurntable ? 'cursor-grabbing' : 'cursor-grab'
+                      }`}
                   >
                     <div
                       aria-hidden="true"
@@ -1150,9 +1290,8 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                           className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
                           style={{
                             opacity: Math.min(0.45, Math.abs(rotationDeg) / 55),
-                            background: `linear-gradient(${
-                              rotationDeg > 0 ? '105deg' : '255deg'
-                            }, transparent 30%, rgba(228,183,101,0.35) 50%, transparent 70%)`,
+                            background: `linear-gradient(${rotationDeg > 0 ? '105deg' : '255deg'
+                              }, transparent 30%, rgba(228,183,101,0.35) 50%, transparent 70%)`,
                           }}
                         />
                       )}
@@ -1168,11 +1307,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                               left: `${spot.xPercent}%`,
                               top: `${spot.yPercent}%`,
                             }}
-                            className={`absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                              isFrontView
-                                ? 'opacity-100 scale-100'
-                                : 'opacity-0 scale-75 pointer-events-none'
-                            }`}
+                            className={`absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${isFrontView
+                              ? 'opacity-100 scale-100'
+                              : 'opacity-0 scale-75 pointer-events-none'
+                              }`}
                           >
                             <button
                               type="button"
@@ -1191,11 +1329,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             >
                               <span
                                 aria-hidden="true"
-                                className={`absolute -inset-1.5 rounded-full border border-[#E4B765] transition-transform duration-300 ${
-                                  isPinActive
-                                    ? 'scale-125 opacity-100'
-                                    : 'animate-pulse opacity-80'
-                                }`}
+                                className={`absolute -inset-1.5 rounded-full border border-[#E4B765] transition-transform duration-300 ${isPinActive
+                                  ? 'scale-125 opacity-100'
+                                  : 'animate-pulse opacity-80'
+                                  }`}
                               />
                               <span className="relative z-10">{spot.number}</span>
                             </button>
@@ -1207,9 +1344,8 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                                   animate={{ opacity: 1, y: 0, scale: 1 }}
                                   exit={{ opacity: 0, y: 4, scale: 0.96 }}
                                   transition={{ duration: 0.18 }}
-                                  className={`pointer-events-none absolute top-1/2 z-40 -translate-y-1/2 w-48 rounded-xl border border-[#E4B765]/75 bg-[#3E0711]/95 px-3 py-2 text-left text-[#F9F1E9] shadow-xl backdrop-blur-sm ${
-                                    tooltipOnLeft ? 'right-9' : 'left-9'
-                                  }`}
+                                  className={`pointer-events-none absolute top-1/2 z-40 -translate-y-1/2 w-48 rounded-xl border border-[#E4B765]/75 bg-[#3E0711]/95 px-3 py-2 text-left text-[#F9F1E9] shadow-xl backdrop-blur-sm ${tooltipOnLeft ? 'right-9' : 'left-9'
+                                    }`}
                                 >
                                   <span className="block font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#E4B765]">
                                     {spot.category}
@@ -1251,13 +1387,12 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                 </span>
               </div>
 
-              {/* Horizontal Flat-Lay Cutout Grid (3 Columns, + Column 4 Gift Box in Gifting Edit) */}
+              {/* Stacked Cards on Mobile (12px Gap, 16px Padding) / Horizontal Flat-Lay Grid on Tablet & Desktop */}
               <div
-                className={`mt-6 grid gap-4 ${
-                  isGiftingMood
-                    ? 'grid-cols-2 sm:grid-cols-4'
-                    : 'grid-cols-1 sm:grid-cols-3'
-                }`}
+                className={`mt-5 sm:mt-6 grid gap-3 sm:gap-4 ${isGiftingMood
+                  ? 'grid-cols-1 sm:grid-cols-4'
+                  : 'grid-cols-1 sm:grid-cols-3'
+                  }`}
               >
                 {displayedSpots.map((spot) => {
                   const colKey = `${activeLook.id}-col-${spot.number}`;
@@ -1269,15 +1404,15 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                       key={colKey}
                       onMouseEnter={() => setActiveHotspot(spot.number)}
                       onMouseLeave={() => setActiveHotspot(null)}
-                      className="group flex flex-col justify-between text-center sm:text-left"
+                      className="group flex flex-col justify-between rounded-2xl border border-[#EFE4DA] bg-[#FDF9F5] p-4 text-left sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                     >
                       {/* Real Photographic Macro-Focus Frame (1: Drape & Pallu, 2: Matching Blouse, 3: Jewellery / Accent) */}
-                      <div>
+                      <div className="flex items-start gap-3.5 sm:block">
                         <div
                           ref={(el) => {
                             cutoutRefs.current[colKey] = el;
                           }}
-                          className="relative mx-auto mb-3.5 aspect-square w-full overflow-hidden rounded-[14px] bg-[#F6EFEA] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
+                          className="relative h-24 w-24 shrink-0 sm:h-auto sm:w-full sm:mx-auto sm:mb-3.5 aspect-square overflow-hidden rounded-[14px] bg-[#F6EFEA] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
                         >
                           {!failedImages[activeLook.modelImage] ? (
                             <img
@@ -1305,62 +1440,66 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             />
                           )}
 
-                          <span className="absolute top-[10px] left-[10px] z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#E5D9D0] bg-white font-sans text-[10px] font-bold text-[#3E0711] shadow-xs">
+                          <span className="absolute top-[8px] left-[8px] sm:top-[10px] sm:left-[10px] z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#E5D9D0] bg-white font-sans text-[11px] font-bold text-[#3E0711] shadow-xs">
                             {spot.number}
                           </span>
                         </div>
 
                         {/* Piece Name & Craft Subtitle */}
-                        <p className="font-sans text-[13px] font-bold leading-snug text-[#2B080E] line-clamp-2 min-h-[36px]">
-                          {spot.name}
-                        </p>
-                        <p className="mt-0.5 font-sans text-[11px] text-[#7A6356] line-clamp-1">
-                          {spot.subtitle}
-                        </p>
-                        <p className="tabular-price mt-1.5 font-sans text-sm font-semibold text-[#3E0711]">
-                          {formatINR(spot.price)}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            title={spot.name}
+                            aria-label={spot.name}
+                            className="font-serif text-[18px] sm:font-sans sm:text-[13px] font-medium sm:font-bold leading-snug text-[#2B080E] line-clamp-2 sm:min-h-[36px]"
+                          >
+                            {spot.name}
+                          </p>
+                          <p className="mt-1 sm:mt-0.5 font-sans text-[13px] sm:text-[11px] text-[#7A6356] line-clamp-1">
+                            {spot.subtitle}
+                          </p>
+                          <p className="tabular-price mt-1.5 font-sans text-[14px] font-semibold text-[#3E0711]">
+                            {formatINR(spot.price)}
+                          </p>
+                        </div>
                       </div>
 
                       {/* Quick Option Selector Pill + Individual ADD Button */}
                       <div className="mt-3 space-y-2.5">
                         {spot.number === 1 ? (
-                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1">
+                          <div className="flex flex-wrap items-center justify-start gap-1.5">
                             {(['Classic 6m', 'Pre-Draped'] as const).map((opt) => (
                               <button
                                 key={opt}
                                 type="button"
                                 onClick={() => setSareeDrapeOption(opt)}
-                                className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-medium transition-colors cursor-pointer ${
-                                  sareeDrapeOption === opt
-                                    ? 'bg-[#3E0711] text-[#F9F1E9]'
-                                    : 'border border-[#E5D9D0] bg-[#FAF5F0] text-[#5C4D46] hover:border-[#3E0711]/50'
-                                }`}
+                                className={`min-h-[32px] sm:min-h-0 rounded-full px-3 py-1 sm:px-2 sm:py-0.5 font-sans text-[12px] sm:text-[10px] font-medium transition-colors cursor-pointer ${sareeDrapeOption === opt
+                                  ? 'bg-[#3E0711] text-[#F9F1E9]'
+                                  : 'border border-[#E5D9D0] bg-[#FAF5F0] text-[#5C4D46] hover:border-[#3E0711]/50'
+                                  }`}
                               >
                                 {opt}
                               </button>
                             ))}
                           </div>
                         ) : spot.number === 2 ? (
-                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1">
+                          <div className="flex flex-wrap items-center justify-start gap-1.5">
                             {(['XS', 'S', 'M', 'L'] as const).map((size) => (
                               <button
                                 key={size}
                                 type="button"
                                 onClick={() => setBlouseSize(size)}
-                                className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-medium transition-colors cursor-pointer ${
-                                  blouseSize === size
-                                    ? 'bg-[#3E0711] text-[#F9F1E9]'
-                                    : 'border border-[#E5D9D0] bg-[#FAF5F0] text-[#5C4D46] hover:border-[#3E0711]/50'
-                                }`}
+                                className={`min-h-[32px] min-w-[36px] sm:min-h-0 sm:min-w-0 rounded-full px-2.5 py-1 sm:px-2 sm:py-0.5 font-sans text-[12px] sm:text-[10px] font-medium transition-colors cursor-pointer ${blouseSize === size
+                                  ? 'bg-[#3E0711] text-[#F9F1E9]'
+                                  : 'border border-[#E5D9D0] bg-[#FAF5F0] text-[#5C4D46] hover:border-[#3E0711]/50'
+                                  }`}
                               >
                                 {size}
                               </button>
                             ))}
                           </div>
                         ) : (
-                          <div className="flex items-center justify-center sm:justify-start">
-                            <span className="rounded-full border border-[#E5D9D0] bg-[#FAF5F0] px-2.5 py-0.5 font-sans text-[10px] font-medium text-[#5C4D46]">
+                          <div className="flex items-center justify-start">
+                            <span className="rounded-full border border-[#E5D9D0] bg-[#FAF5F0] px-2.5 py-0.5 font-sans text-[12px] sm:text-[10px] font-medium text-[#5C4D46]">
                               Standard
                             </span>
                           </div>
@@ -1374,11 +1513,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                               ? `Remove ${spot.name} from bag`
                               : `Add ${spot.name} to bag`
                           }
-                          className={`group/btn w-full py-2 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                            isAdded
-                              ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222]'
-                              : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
-                          }`}
+                          className={`group/btn w-full min-h-[44px] py-2 font-sans text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer rounded-full sm:rounded-none ${isAdded
+                            ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222]'
+                            : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
+                            }`}
                         >
                           {isAdded ? (
                             <>
@@ -1396,34 +1534,36 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
 
                 {/* Column 4 (Gifting Edit Only): Royal Keepsake Silk Gift Box */}
                 {isGiftingMood && (
-                  <div className="group flex flex-col justify-between text-center sm:text-left">
-                    <div>
+                  <div className="group flex flex-col justify-between rounded-2xl border border-[#EFE4DA] bg-[#FDF9F5] p-4 text-left sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                    <div className="flex items-start gap-3.5 sm:block">
                       <div
                         ref={(el) => {
                           cutoutRefs.current[`${activeLook.id}-col-giftbox`] = el;
                         }}
-                        className="relative mx-auto mb-3.5 flex aspect-square w-full items-center justify-center overflow-hidden rounded-[14px] bg-[#F6EFEA] p-[14px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
+                        className="relative flex h-24 w-24 shrink-0 sm:h-auto sm:w-full sm:mx-auto sm:mb-3.5 aspect-square items-center justify-center overflow-hidden rounded-[14px] bg-[#F6EFEA] p-[14px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
                       >
                         <SilkGiftBoxVisual className="h-full w-full [filter:drop-shadow(0_6px_12px_rgba(43,8,14,0.08))]" />
-                        <span className="absolute top-[10px] left-[10px] z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#E5D9D0] bg-white font-sans text-[10px] font-bold text-[#3E0711] shadow-xs">
+                        <span className="absolute top-[8px] left-[8px] sm:top-[10px] sm:left-[10px] z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#E5D9D0] bg-white font-sans text-[11px] font-bold text-[#3E0711] shadow-xs">
                           4
                         </span>
                       </div>
 
-                      <p className="font-sans text-[13px] font-bold leading-snug text-[#2B080E] line-clamp-2 min-h-[36px]">
-                        Royal Keepsake Silk Gift Box
-                      </p>
-                      <p className="mt-0.5 font-sans text-[11px] text-[#7A6356] line-clamp-1">
-                        Zari Ribbon &amp; Crest Seal
-                      </p>
-                      <p className="tabular-price mt-1.5 font-sans text-sm font-semibold text-[#3E0711]">
-                        ₹650
-                      </p>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-serif text-[18px] sm:font-sans sm:text-[13px] font-medium sm:font-bold leading-snug text-[#2B080E] line-clamp-2 sm:min-h-[36px]">
+                          Royal Keepsake Silk Gift Box
+                        </p>
+                        <p className="mt-1 sm:mt-0.5 font-sans text-[13px] sm:text-[11px] text-[#7A6356] line-clamp-1">
+                          Zari Ribbon &amp; Crest Seal
+                        </p>
+                        <p className="tabular-price mt-1.5 font-sans text-[14px] font-semibold text-[#3E0711]">
+                          ₹650
+                        </p>
+                      </div>
                     </div>
 
                     <div className="mt-3 space-y-2.5">
-                      <div className="flex items-center justify-center sm:justify-start">
-                        <span className="rounded-full border border-[#E5D9D0] bg-[#FAF5F0] px-2.5 py-0.5 font-sans text-[10px] font-medium text-[#5C4D46]">
+                      <div className="flex items-center justify-start">
+                        <span className="rounded-full border border-[#E5D9D0] bg-[#FAF5F0] px-2.5 py-0.5 font-sans text-[12px] sm:text-[10px] font-medium text-[#5C4D46]">
                           Silk Box
                         </span>
                       </div>
@@ -1436,11 +1576,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             ? 'Remove Royal Keepsake Silk Gift Box from bag'
                             : 'Add Royal Keepsake Silk Gift Box to bag'
                         }
-                        className={`group/btn w-full py-2 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                          isGiftBoxInBag
-                            ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222]'
-                            : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
-                        }`}
+                        className={`group/btn w-full min-h-[44px] py-2 font-sans text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer rounded-full sm:rounded-none ${isGiftBoxInBag
+                          ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222]'
+                          : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
+                          }`}
                       >
                         {isGiftBoxInBag ? (
                           <>
@@ -1466,11 +1605,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                       className="inline-flex items-center gap-2 font-sans text-xs font-medium text-[#3E0711] cursor-pointer"
                     >
                       <span
-                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                          giftCardSelected
-                            ? 'border-[#3E0711] bg-[#3E0711] text-white'
-                            : 'border-[#C9B7AA]'
-                        }`}
+                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${giftCardSelected
+                          ? 'border-[#3E0711] bg-[#3E0711] text-white'
+                          : 'border-[#C9B7AA]'
+                          }`}
                       >
                         {giftCardSelected && <Check className="h-2.5 w-2.5 stroke-[2.5]" />}
                       </span>
@@ -1486,11 +1624,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                       className="inline-flex items-center gap-2 font-sans text-xs font-medium text-[#3E0711] cursor-pointer"
                     >
                       <span
-                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                          attarSelected
-                            ? 'border-[#3E0711] bg-[#3E0711] text-white'
-                            : 'border-[#C9B765]'
-                        }`}
+                        className={`flex h-4 w-4 items-center justify-center rounded-full border ${attarSelected
+                          ? 'border-[#3E0711] bg-[#3E0711] text-white'
+                          : 'border-[#C9B765]'
+                          }`}
                       >
                         {attarSelected && <Check className="h-2.5 w-2.5 stroke-[2.5]" />}
                       </span>
@@ -1520,11 +1657,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleFullLookAction}
-                  className={`inline-flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#F9F1E9] shadow-[0_10px_28px_rgba(62,7,17,0.2)] transition-colors cursor-pointer ${
-                    remainingCount === 0
-                      ? 'bg-[#3E0711] hover:bg-[#6B1222]'
-                      : 'bg-[#3E0711] hover:bg-[#520a18]'
-                  }`}
+                  className={`inline-flex w-full min-h-[48px] items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#F9F1E9] shadow-[0_10px_28px_rgba(62,7,17,0.2)] transition-colors cursor-pointer ${remainingCount === 0
+                    ? 'bg-[#3E0711] hover:bg-[#6B1222]'
+                    : 'bg-[#3E0711] hover:bg-[#520a18]'
+                    }`}
                 >
                   {remainingCount === 0 ? (
                     <>
@@ -1560,15 +1696,51 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
         </div>
       </div>
 
-      {/* Custom Anusaya Textile Luxury Shopping Bag Catching Dropped Cutouts (Clickable to Open Drawer) */}
-      <AnusayaLuxuryBag
-        visible={bagVisible}
-        bounceTick={bagBounceTick}
-        droppedCount={totalBagCount}
-        mouthRef={bagMouthRef}
-        onOpenBag={onOpenCart}
-        raisedAboveSnackbar={Boolean(undoToast)}
-      />
+      {/* Custom Anusaya Textile Luxury Shopping Bag (Desktop/Tablet Only; Mobile uses Sticky Bottom Bar) */}
+      <div className="hidden md:block">
+        <AnusayaLuxuryBag
+          visible={bagVisible}
+          bounceTick={bagBounceTick}
+          droppedCount={totalBagCount}
+          mouthRef={bagMouthRef}
+          onOpenBag={onOpenCart}
+          raisedAboveSnackbar={Boolean(undoToast)}
+        />
+      </div>
+
+      {/* Mobile Sticky Quick-Bag Action Bar (Appears After Scrolling Past Hero, Hidden >= 768px) */}
+      {scrolledPastHero && (
+        <div
+          aria-label="Active look quick bag bar"
+          className="fixed bottom-0 left-0 right-0 z-[55] border-t border-[#C9963B]/35 bg-[#F9F1E9]/96 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(43,8,14,0.12)] backdrop-blur-md md:hidden"
+        >
+          <div className="mx-auto flex h-12 max-w-lg items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-serif text-[14px] font-medium text-[#2B080E]">
+                {activeLook.title}
+              </p>
+              <p className="tabular-price font-sans text-[13px] font-semibold text-[#3E0711]">
+                {formatINR(remainingCount === 0 ? fullLookPrice : remainingPrice)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={remainingCount === 0 ? onOpenCart : handleFullLookAction}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#3E0711] px-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-[#F9F1E9] shadow-sm transition-colors hover:bg-[#520a18] cursor-pointer whitespace-nowrap"
+            >
+              <ShoppingBag className="h-4 w-4 text-[#E4B765]" />
+              <span>
+                {remainingCount === 0
+                  ? `View Bag${totalBagCount > 0 ? ` (${totalBagCount})` : ''}`
+                  : addedPieceCount > 0
+                    ? `Add Rest`
+                    : `Add Look`}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Undo Snackbar (3.5s) */}
       <AnimatePresence>
@@ -1581,7 +1753,10 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.25, ease: LUXURY_EASE }}
-            className="fixed bottom-4 sm:bottom-5 left-1/2 z-[65] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-[#E4B765]/75 bg-[#2B080E]/95 px-4 py-2.5 text-[#F9F1E9] shadow-[0_14px_34px_rgba(43,8,14,0.38)] backdrop-blur-md"
+            className={`fixed left-1/2 z-[65] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-[#E4B765]/75 bg-[#2B080E]/95 px-4 py-2.5 text-[#F9F1E9] shadow-[0_14px_34px_rgba(43,8,14,0.38)] backdrop-blur-md ${scrolledPastHero
+              ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5'
+              : 'bottom-4 sm:bottom-5'
+              }`}
           >
             <div className="flex min-w-0 items-center gap-2">
               <Check className="h-4 w-4 shrink-0 text-[#E4B765]" />
@@ -1619,32 +1794,32 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
           initial={
             clone.direction === 'out'
               ? {
-                  left: clone.targetX,
-                  top: clone.targetY,
-                  scale: 0.25,
-                  opacity: 0.35,
-                }
+                left: clone.targetX,
+                top: clone.targetY,
+                scale: 0.25,
+                opacity: 0.35,
+              }
               : {
-                  left: clone.startX,
-                  top: clone.startY,
-                  scale: 1,
-                  opacity: 1,
-                }
+                left: clone.startX,
+                top: clone.startY,
+                scale: 1,
+                opacity: 1,
+              }
           }
           animate={
             clone.direction === 'out'
               ? {
-                  left: [clone.targetX, clone.midX, clone.startX],
-                  top: [clone.targetY, clone.midY, clone.startY],
-                  scale: [0.25, 0.78, 1],
-                  opacity: [0.35, 0.96, 0.05],
-                }
+                left: [clone.targetX, clone.midX, clone.startX],
+                top: [clone.targetY, clone.midY, clone.startY],
+                scale: [0.25, 0.78, 1],
+                opacity: [0.35, 0.96, 0.05],
+              }
               : {
-                  left: [clone.startX, clone.midX, clone.targetX],
-                  top: [clone.startY, clone.midY, clone.targetY],
-                  scale: [1, 0.72, 0.2],
-                  opacity: [1, 0.96, 0.1],
-                }
+                left: [clone.startX, clone.midX, clone.targetX],
+                top: [clone.startY, clone.midY, clone.targetY],
+                scale: [1, 0.72, 0.2],
+                opacity: [1, 0.96, 0.1],
+              }
           }
           transition={{
             duration: 0.65,
