@@ -328,6 +328,10 @@ export const Header: React.FC<HeaderProps> = ({
               <img
                 src="/images/anusaya-logo.png"
                 alt="Anusaya Textile Crest"
+                width={58}
+                height={58}
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-contain rounded-full"
               />
             </span>

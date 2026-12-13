@@ -43,6 +43,7 @@ export const SilkImage: React.FC<SilkImageProps> = ({
           src={src}
           alt={alt}
           loading={loading}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
           style={{ objectPosition }}

@@ -20,7 +20,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const hasLeftHeroRef = useRef(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [mediaVisible, setMediaVisible] = useState(false);
+  const [mediaVisible, setMediaVisible] = useState(true);
+  const [deferredVideoSrc, setDeferredVideoSrc] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const isSmall = window.matchMedia('(max-width: 767px)').matches;
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const saveData = Boolean(
+      (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+    );
+    return isSmall || isCoarse || saveData ? null : '/videos/hero-showroom.mp4';
+  });
 
   // Detect < 768px so mobile keeps seamless looping & shorter slide, while desktop behavior stays intact
   useEffect(() => {
@@ -31,20 +40,25 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Mark media visible once video frame loads (or after brief fallback) before triggering entrance motion
+  // Defer hero <video> download on mobile/coarse/data-saver until after first paint / idle
   useEffect(() => {
-    const video = videoRef.current;
-    if (video && video.readyState >= 2) {
-      setMediaVisible(true);
-      return;
+    if (deferredVideoSrc) return;
+    if (!introDissolving) return;
+
+    const attachVideo = () => setDeferredVideoSrc('/videos/hero-showroom.mp4');
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof winWithIdle.requestIdleCallback === 'function') {
+      const idleId = winWithIdle.requestIdleCallback(attachVideo, { timeout: 1200 });
+      return () => winWithIdle.cancelIdleCallback?.(idleId);
     }
 
-    const fallbackTimer = window.setTimeout(() => {
-      setMediaVisible(true);
-    }, 900);
-
-    return () => window.clearTimeout(fallbackTimer);
-  }, []);
+    const timer = window.setTimeout(attachVideo, 900);
+    return () => window.clearTimeout(timer);
+  }, [deferredVideoSrc, introDissolving]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -100,7 +114,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   // Hold hero curtain video at frame 0 behind the opaque intro, then start playing once intro begins dissolving
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || shouldReduceMotion) return;
+    if (!video || !deferredVideoSrc || shouldReduceMotion) return;
 
     if (!introDissolving) {
       video.pause();
@@ -111,7 +125,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     }
 
     void video.play().catch(() => {});
-  }, [introDissolving, shouldReduceMotion]);
+  }, [deferredVideoSrc, introDissolving, shouldReduceMotion]);
 
   const readyToReveal = mediaVisible && introDissolving;
 
@@ -141,17 +155,29 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     >
       {/* Part A (Mobile ~68% / 64% on <700px height): Unobstructed Arch, Chandelier & Saree Stage | Desktop: Full-Bleed */}
       <div className="relative flex-1 min-h-[64%] md:min-h-0 md:absolute md:inset-0 md:h-full md:w-full overflow-hidden bg-[#3E0711]">
-        <video
-          ref={videoRef}
-          src="/videos/hero-showroom.mp4"
-          autoPlay={!shouldReduceMotion && introDissolving}
-          muted
-          playsInline
-          loop={isMobileViewport && !shouldReduceMotion}
-          preload="auto"
-          onLoadedData={() => setMediaVisible(true)}
+        {/* Immediate static heritage visual for instant mobile/Android FCP & LCP */}
+        <img
+          src="/src/assets/images/hero_heritage_saree_1796760876897.jpg"
+          alt="Anusaya Textile Heritage Silk Atelier"
+          fetchPriority="high"
+          decoding="async"
+          onLoad={() => setMediaVisible(true)}
           className="h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
         />
+        {deferredVideoSrc && (
+          <video
+            ref={videoRef}
+            src={deferredVideoSrc}
+            poster="/src/assets/images/hero_heritage_saree_1796760876897.jpg"
+            autoPlay={!shouldReduceMotion && introDissolving}
+            muted
+            playsInline
+            loop={isMobileViewport && !shouldReduceMotion}
+            preload="metadata"
+            onLoadedData={() => setMediaVisible(true)}
+            className="absolute inset-0 h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
+          />
+        )}
 
         {/* Subtle ~80px Top Gradient Only Behind Navbar Icons (No Darkening Wash Over Upper Image on Mobile) */}
         <div

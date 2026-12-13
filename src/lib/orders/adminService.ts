@@ -1,11 +1,24 @@
 import { UNIFIED_SEARCH_CATALOG, type SearchCatalogItem } from '../../data/searchCatalog';
 import { getSupabaseBrowserClient } from '../supabase/client';
 import {
+  isMissingOrderColumnError,
   normalizeOrderRow,
   normalizeOrderStatus,
+  ORDER_SELECT_COLUMNS,
   type CustomerOrderRecord,
   type OrderStatus,
 } from './ordersService';
+
+const CACHED_CATALOG_BY_ID = new Map<string, SearchCatalogItem>();
+const CACHED_CATALOG_BY_TITLE = new Map<string, SearchCatalogItem>();
+
+for (const entry of UNIFIED_SEARCH_CATALOG) {
+  CACHED_CATALOG_BY_ID.set(entry.id.toLowerCase(), entry);
+  if (entry.target.type === 'pdp') {
+    CACHED_CATALOG_BY_ID.set(entry.target.catalogId.toLowerCase(), entry);
+  }
+  CACHED_CATALOG_BY_TITLE.set(entry.title.trim().toLowerCase(), entry);
+}
 
 export interface AdminKpiSummary {
   activeOrdersCount: number;
@@ -338,16 +351,8 @@ export function computeTopSellingSarees(
   orders: CustomerOrderRecord[],
   limit = 5
 ): TopSellingSaree[] {
-  const byCatalogId = new Map<string, SearchCatalogItem>();
-  const byTitle = new Map<string, SearchCatalogItem>();
-
-  for (const entry of UNIFIED_SEARCH_CATALOG) {
-    byCatalogId.set(entry.id.toLowerCase(), entry);
-    if (entry.target.type === 'pdp') {
-      byCatalogId.set(entry.target.catalogId.toLowerCase(), entry);
-    }
-    byTitle.set(entry.title.trim().toLowerCase(), entry);
-  }
+  const byCatalogId = CACHED_CATALOG_BY_ID;
+  const byTitle = CACHED_CATALOG_BY_TITLE;
 
   const aggregated = new Map<
     string,
@@ -435,16 +440,8 @@ export function computeSareeInterestSummaries(
   orders: CustomerOrderRecord[],
   limit = 6
 ): SareeInterestRow[] {
-  const byCatalogId = new Map<string, SearchCatalogItem>();
-  const byTitle = new Map<string, SearchCatalogItem>();
-
-  for (const entry of UNIFIED_SEARCH_CATALOG) {
-    byCatalogId.set(entry.id.toLowerCase(), entry);
-    if (entry.target.type === 'pdp') {
-      byCatalogId.set(entry.target.catalogId.toLowerCase(), entry);
-    }
-    byTitle.set(entry.title.trim().toLowerCase(), entry);
-  }
+  const byCatalogId = CACHED_CATALOG_BY_ID;
+  const byTitle = CACHED_CATALOG_BY_TITLE;
 
   const safeOrders = Array.isArray(orders) ? orders : [];
   const safeEvents = Array.isArray(events) ? events : [];
@@ -665,10 +662,19 @@ export async function fetchAdminOrders(): Promise<{
       };
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select(ORDER_SELECT_COLUMNS)
       .order('created_at', { ascending: false });
+
+    if (error && isMissingOrderColumnError(error)) {
+      const fallback = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+      data = fallback.data as typeof data;
+      error = fallback.error;
+    }
 
     if (error) {
       console.error('[Admin] Fetch orders error:', error);
@@ -680,8 +686,8 @@ export async function fetchAdminOrders(): Promise<{
     }
 
     const orders = (Array.isArray(data) ? data : [])
-      .filter((row): row is Record<string, unknown> => Boolean(row && typeof row === 'object'))
-      .map((row) => normalizeOrderRow(row));
+      .filter((row) => Boolean(row && typeof row === 'object'))
+      .map((row) => normalizeOrderRow(row as Record<string, unknown>));
 
     return { ok: true, orders };
   } catch (err) {

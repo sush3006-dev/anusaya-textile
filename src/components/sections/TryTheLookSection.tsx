@@ -104,6 +104,8 @@ const CutoutFigure: React.FC<CutoutFigureProps> = ({
       <img
         src={imageSrc}
         alt={`${look.title} — ${look.weaveType}`}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         onError={onError}
         className={`h-full w-full object-contain object-bottom select-none ${className}`}
@@ -1078,9 +1080,9 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                                 items={
                                   isGiftingMood && look.originMoodTitle
                                     ? [
-                                        `From ${look.originMoodTitle}`,
-                                        look.weaveType,
-                                      ]
+                                      `From ${look.originMoodTitle}`,
+                                      look.weaveType,
+                                    ]
                                     : [look.weaveType]
                                 }
                                 compactItems={[
@@ -1418,6 +1420,8 @@ export const TryTheLookSection: React.FC<TryTheLookSectionProps> = ({
                             <img
                               src={activeLook.modelImage}
                               alt={spot.name}
+                              loading="lazy"
+                              decoding="async"
                               draggable={false}
                               onError={() =>
                                 setFailedImages((prev) => ({

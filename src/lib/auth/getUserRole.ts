@@ -11,11 +11,16 @@ export interface GetUserRoleResult {
   error?: string;
 }
 
-/**
- * Fetches the authenticated Supabase user and reads their role from public.profiles.
- * Always defaults to 'customer' if unauthenticated, missing row, or query error.
- */
-export async function getUserRole(): Promise<GetUserRoleResult> {
+const ROLE_CACHE_TTL_MS = 15_000;
+let inFlightRolePromise: Promise<GetUserRoleResult> | null = null;
+let cachedRoleEntry: { result: GetUserRoleResult; cachedAt: number } | null = null;
+
+export function invalidateUserRoleCache(): void {
+  cachedRoleEntry = null;
+  inFlightRolePromise = null;
+}
+
+async function resolveUserRoleUncached(): Promise<GetUserRoleResult> {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) {
     return {
@@ -81,4 +86,35 @@ export async function getUserRole(): Promise<GetUserRoleResult> {
       error: 'Unable to verify permissions right now.',
     };
   }
+}
+
+/**
+ * Fetches the authenticated Supabase user and reads their role from public.profiles
+ * with in-flight deduplication and short-lived caching to avoid redundant waterfalls.
+ */
+export async function getUserRole(
+  forceRefresh = false
+): Promise<GetUserRoleResult> {
+  if (
+    !forceRefresh &&
+    cachedRoleEntry &&
+    Date.now() - cachedRoleEntry.cachedAt < ROLE_CACHE_TTL_MS
+  ) {
+    return cachedRoleEntry.result;
+  }
+
+  if (inFlightRolePromise) {
+    return inFlightRolePromise;
+  }
+
+  inFlightRolePromise = resolveUserRoleUncached()
+    .then((result) => {
+      cachedRoleEntry = { result, cachedAt: Date.now() };
+      return result;
+    })
+    .finally(() => {
+      inFlightRolePromise = null;
+    });
+
+  return inFlightRolePromise;
 }

@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { CartItem } from '../types/store';
-import { getUserRole, type UserRole } from '../lib/auth/getUserRole';
+import {
+  getUserRole,
+  invalidateUserRoleCache,
+  type UserRole,
+} from '../lib/auth/getUserRole';
 import { getSupabaseBrowserClient } from '../lib/supabase/client';
 import {
   isPrimarySareeCartItem,
@@ -403,6 +407,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } = supabase.auth.onAuthStateChange((event, session) => {
       // Ignore background token refreshes so UI and route state never blink or reset
       if (event === 'TOKEN_REFRESHED') return;
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+        invalidateUserRoleCache();
+      }
       applySessionUser(session?.user ?? null);
       if (active) setAuthLoading(false);
     });
@@ -477,6 +484,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
+    invalidateUserRoleCache();
     lastResolvedRoleUserIdRef.current = null;
     setUserRole('customer');
     setRoleLoading(false);

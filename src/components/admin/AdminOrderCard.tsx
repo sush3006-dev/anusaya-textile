@@ -260,6 +260,10 @@ export const AdminOrderCard: React.FC<AdminOrderCardProps> = ({
               <img
                 src={visual.image}
                 alt={primaryItem?.name || 'Ordered Silk Saree'}
+                width={88}
+                height={112}
+                loading="lazy"
+                decoding="async"
                 className={`h-full w-full rounded-lg ${
                   visual.isCutout
                     ? 'object-contain object-bottom'

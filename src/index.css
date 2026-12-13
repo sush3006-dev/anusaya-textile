@@ -50,6 +50,15 @@
     text-wrap: balance;
   }
 
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-3);
     outline-offset: 2px;
@@ -115,6 +124,17 @@
     linear-gradient(to right, rgba(201, 150, 59, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(201, 150, 59, 0.07) 1px, transparent 1px);
   background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+}
+
+/* Android 60fps scroll performance: skip layout/paint for off-screen sections & card grids */
+.atelier-cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+.atelier-cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
 }
 
 /* Periodic Diagonal Liquid-Gold Zari Sheen for Arch Cards */

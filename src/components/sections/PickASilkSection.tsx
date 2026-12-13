@@ -347,7 +347,7 @@ export const PickASilkSection: React.FC<PickASilkSectionProps> = ({
     const onResize = () => {
       setCardSize(measureCardSize(window.innerWidth));
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
@@ -373,6 +373,8 @@ export const PickASilkSection: React.FC<PickASilkSectionProps> = ({
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
+    // Skip desktop horizontal-wheel listener on coarse/touch mobile pointers so vertical scroll stays 100% passive
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
@@ -1177,7 +1179,11 @@ export const PickASilkSection: React.FC<PickASilkSectionProps> = ({
                     <img
                       src={card.image}
                       alt={displayTitle}
+                      width={195}
+                      height={260}
+                      sizes="(max-width: 640px) 160px, (max-width: 1024px) 170px, 195px"
                       loading="lazy"
+                      decoding="async"
                       draggable={false}
                       onError={() =>
                         setFailedImages((prev) => ({

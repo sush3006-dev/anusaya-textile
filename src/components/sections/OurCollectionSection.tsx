@@ -547,7 +547,7 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
                   <article
                     key={look.id}
                     onClick={() => onTryLook(look.moodSlug, look.lookNumber - 1)}
-                    className="group flex flex-col rounded-[14px] border border-[#EAE0D8] bg-white p-[10px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(43,8,14,0.07)] cursor-pointer"
+                    className="atelier-cv-card group flex flex-col rounded-[14px] border border-[#EAE0D8] bg-white p-[10px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_30px_rgba(43,8,14,0.07)] cursor-pointer"
                   >
                     {/* Studio Image Container (3:4 on Phones, Compact 212px on Tablet/Desktop) */}
                     <div className="relative aspect-[3/4] sm:aspect-auto sm:h-[212px] w-full overflow-hidden rounded-[10px] bg-[#F6EFEA] p-2">
@@ -555,7 +555,11 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
                         <img
                           src={look.modelImage}
                           alt={look.title}
+                          width={320}
+                          height={426}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           loading="lazy"
+                          decoding="async"
                           draggable={false}
                           onError={() =>
                             setFailedImages((prev) => ({

@@ -336,6 +336,8 @@ export const BridalEditSection: React.FC<BridalEditSectionProps> = ({
                     <img
                       src={activeLook.image}
                       alt={`${activeLook.ceremony} — ${activeLook.title}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={() =>
                         setFailedImages((prev) => ({
                           ...prev,

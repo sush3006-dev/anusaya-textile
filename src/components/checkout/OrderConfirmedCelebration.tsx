@@ -94,7 +94,7 @@ export const OrderConfirmedCelebration: React.FC<OrderConfirmedCelebrationProps>
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
     const originX = window.innerWidth * 0.5;
     const originY = Math.min(window.innerHeight * 0.24, 210);

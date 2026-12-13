@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { catalogSarees } from './data/mockData';
 import type { SearchCatalogItem } from './data/searchCatalog';
@@ -14,29 +14,132 @@ import {
   WISHLIST_STORAGE_KEY,
 } from './context/CartContext';
 import { BrandIntro } from './components/BrandIntro';
-import { AnalyticsAndConsent } from './components/AnalyticsAndConsent';
 import { Header, type NavCategory } from './components/sections/Header';
 import { HeroBanner } from './components/sections/HeroBanner';
 import { SixMoodsSection } from './components/sections/SixMoodsSection';
-import { PickASilkSection } from './components/sections/PickASilkSection';
-import { BridalEditSection } from './components/sections/BridalEditSection';
-import { FeelTheDrapeSection } from './components/sections/FeelTheDrapeSection';
-import { TryTheLookSection } from './components/sections/TryTheLookSection';
-import { OurCollectionSection } from './components/sections/OurCollectionSection';
-import { OurStorySection } from './components/sections/OurStorySection';
-import { ReviewsAndFooterSection } from './components/sections/ReviewsAndFooterSection';
-import { ProductDetailPage } from './components/pdp/ProductDetailPage';
-import { CheckoutLayout } from './components/checkout/CheckoutLayout';
-import { CheckoutFlow } from './components/checkout/CheckoutFlow';
-import { OrdersPortalPage } from './components/orders/OrdersPortalPage';
-import { AdminDashboardPage } from './components/admin/AdminDashboardPage';
-import { CartDrawer } from './components/overlays/CartDrawer';
-import { GoogleAuthModal } from './components/overlays/GoogleAuthModal';
-import {
-  AccountModal,
-  SearchModal,
-  WishlistDrawer,
-} from './components/overlays/StoreModals';
+
+const AnalyticsAndConsent = lazy(() =>
+  import('./components/AnalyticsAndConsent').then((m) => ({
+    default: m.AnalyticsAndConsent,
+  }))
+);
+
+const PickASilkSection = lazy(() =>
+  import('./components/sections/PickASilkSection').then((m) => ({
+    default: m.PickASilkSection,
+  }))
+);
+const BridalEditSection = lazy(() =>
+  import('./components/sections/BridalEditSection').then((m) => ({
+    default: m.BridalEditSection,
+  }))
+);
+const FeelTheDrapeSection = lazy(() =>
+  import('./components/sections/FeelTheDrapeSection').then((m) => ({
+    default: m.FeelTheDrapeSection,
+  }))
+);
+const TryTheLookSection = lazy(() =>
+  import('./components/sections/TryTheLookSection').then((m) => ({
+    default: m.TryTheLookSection,
+  }))
+);
+const OurCollectionSection = lazy(() =>
+  import('./components/sections/OurCollectionSection').then((m) => ({
+    default: m.OurCollectionSection,
+  }))
+);
+const OurStorySection = lazy(() =>
+  import('./components/sections/OurStorySection').then((m) => ({
+    default: m.OurStorySection,
+  }))
+);
+const ReviewsAndFooterSection = lazy(() =>
+  import('./components/sections/ReviewsAndFooterSection').then((m) => ({
+    default: m.ReviewsAndFooterSection,
+  }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./components/pdp/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  }))
+);
+const CheckoutLayout = lazy(() =>
+  import('./components/checkout/CheckoutLayout').then((m) => ({
+    default: m.CheckoutLayout,
+  }))
+);
+const CheckoutFlow = lazy(() =>
+  import('./components/checkout/CheckoutFlow').then((m) => ({
+    default: m.CheckoutFlow,
+  }))
+);
+const OrdersPortalPage = lazy(() =>
+  import('./components/orders/OrdersPortalPage').then((m) => ({
+    default: m.OrdersPortalPage,
+  }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./components/admin/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/overlays/CartDrawer').then((m) => ({
+    default: m.CartDrawer,
+  }))
+);
+const GoogleAuthModal = lazy(() =>
+  import('./components/overlays/GoogleAuthModal').then((m) => ({
+    default: m.GoogleAuthModal,
+  }))
+);
+const AccountModal = lazy(() =>
+  import('./components/overlays/StoreModals').then((m) => ({
+    default: m.AccountModal,
+  }))
+);
+const SearchModal = lazy(() =>
+  import('./components/overlays/StoreModals').then((m) => ({
+    default: m.SearchModal,
+  }))
+);
+const WishlistDrawer = lazy(() =>
+  import('./components/overlays/StoreModals').then((m) => ({
+    default: m.WishlistDrawer,
+  }))
+);
+
+const SectionShimmerFallback = ({ id }: { id?: string }) => (
+  <section
+    id={id}
+    aria-hidden="true"
+    className="w-full bg-[#F9F1E9] px-6 py-16 sm:px-10"
+  >
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="mx-auto h-4 w-36 animate-pulse rounded-full bg-[#EFE4DA]" />
+      <div className="mx-auto h-9 w-72 animate-pulse rounded-full bg-[#EFE4DA]" />
+      <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-3">
+        <div className="h-56 animate-pulse rounded-2xl border border-[#E4B765]/30 bg-[#FFFDF9]" />
+        <div className="hidden h-56 animate-pulse rounded-2xl border border-[#E4B765]/30 bg-[#FFFDF9] sm:block" />
+        <div className="hidden h-56 animate-pulse rounded-2xl border border-[#E4B765]/30 bg-[#FFFDF9] sm:block" />
+      </div>
+    </div>
+  </section>
+);
+
+const RouteShimmerFallback = () => (
+  <div
+    aria-busy="true"
+    className="flex min-h-screen w-full items-center justify-center bg-[#F9F1E9] px-6"
+  >
+    <div className="w-full max-w-md space-y-4 rounded-2xl border border-[#E4B765]/50 bg-[#FFFDF9] p-8 text-center shadow-sm">
+      <div className="mx-auto h-12 w-12 animate-pulse rounded-full bg-[#EFE4DA]" />
+      <div className="mx-auto h-5 w-48 animate-pulse rounded-full bg-[#EFE4DA]" />
+      <div className="mx-auto h-3 w-32 animate-pulse rounded-full bg-[#EFE4DA]" />
+    </div>
+  </div>
+);
 
 type ActiveView =
   | { mode: 'home' }
@@ -509,16 +612,20 @@ function StorefrontShell() {
       </AnimatePresence>
 
       {view.mode === 'admin' ? (
-        <AdminDashboardPage onBackHome={handleGoHome} />
+        <Suspense fallback={<RouteShimmerFallback />}>
+          <AdminDashboardPage onBackHome={handleGoHome} />
+        </Suspense>
       ) : view.mode === 'checkout' ? (
-        <CheckoutLayout onBackHome={handleGoHome}>
-          <CheckoutFlow
-            onBackHome={handleGoHome}
-            onTrackOrder={(orderNumber) =>
-              handleOpenOrders('my-orders', orderNumber)
-            }
-          />
-        </CheckoutLayout>
+        <Suspense fallback={<RouteShimmerFallback />}>
+          <CheckoutLayout onBackHome={handleGoHome}>
+            <CheckoutFlow
+              onBackHome={handleGoHome}
+              onTrackOrder={(orderNumber) =>
+                handleOpenOrders('my-orders', orderNumber)
+              }
+            />
+          </CheckoutLayout>
+        </Suspense>
       ) : (
         <div className="min-h-screen flex flex-col overflow-x-clip pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 bg-[#FBF4EC] text-[#2B1014]">
           <Header
@@ -544,33 +651,37 @@ function StorefrontShell() {
 
           <main className="flex-1">
             {view.mode === 'orders' ? (
-              <OrdersPortalPage
-                initialTab={view.initialTab}
-                initialOrderNumber={view.initialOrderNumber}
-                onBackHome={handleGoHome}
-                onTabChange={(tab) => {
-                  const targetPath = tab === 'track' ? '/track' : '/orders';
-                  if (window.location.pathname !== targetPath) {
-                    window.history.pushState({}, '', targetPath);
-                  }
-                }}
-                onReorderItems={(items) => handleAddMultipleToCart(items, true)}
-                onRedirectAdmin={() => {
-                  if (window.location.pathname !== '/admin') {
-                    window.history.replaceState({}, '', '/admin');
-                  }
-                  setView({ mode: 'admin' });
-                }}
-              />
+              <Suspense fallback={<RouteShimmerFallback />}>
+                <OrdersPortalPage
+                  initialTab={view.initialTab}
+                  initialOrderNumber={view.initialOrderNumber}
+                  onBackHome={handleGoHome}
+                  onTabChange={(tab) => {
+                    const targetPath = tab === 'track' ? '/track' : '/orders';
+                    if (window.location.pathname !== targetPath) {
+                      window.history.pushState({}, '', targetPath);
+                    }
+                  }}
+                  onReorderItems={(items) => handleAddMultipleToCart(items, true)}
+                  onRedirectAdmin={() => {
+                    if (window.location.pathname !== '/admin') {
+                      window.history.replaceState({}, '', '/admin');
+                    }
+                    setView({ mode: 'admin' });
+                  }}
+                />
+              </Suspense>
             ) : view.mode === 'pdp' && activeSaree ? (
-              <ProductDetailPage
-                saree={activeSaree}
-                wishlistIds={wishlistIds}
-                onBackHome={handleGoHome}
-                onSelectRelated={handleOpenProduct}
-                onAddToCart={handleAddToCart}
-                onToggleWishlist={handleToggleWishlist}
-              />
+              <Suspense fallback={<RouteShimmerFallback />}>
+                <ProductDetailPage
+                  saree={activeSaree}
+                  wishlistIds={wishlistIds}
+                  onBackHome={handleGoHome}
+                  onSelectRelated={handleOpenProduct}
+                  onAddToCart={handleAddToCart}
+                  onToggleWishlist={handleToggleWishlist}
+                />
+              </Suspense>
             ) : (
               <>
                 <HeroBanner
@@ -585,112 +696,154 @@ function StorefrontShell() {
                   onSelectMoodCategory={handleSelectWeaveCard}
                 />
 
-                <TryTheLookSection
-                  activeMood={activeMood}
-                  initialLookIndex={targetLookIndex}
-                  transitionTick={moodTransitionTick}
-                  cartItems={cartItems}
-                  onSelectMood={handleInlineSwitchMood}
-                  onAddItemsToCart={handleAddMultipleToCart}
-                  onRemoveItemsFromCart={removeMultipleItems}
-                  onOpenCart={() => setCartOpen(true)}
-                  onChangeMoodClick={() => scrollToElement('six-moods')}
-                />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="try-the-look" />}>
+                    <TryTheLookSection
+                      activeMood={activeMood}
+                      initialLookIndex={targetLookIndex}
+                      transitionTick={moodTransitionTick}
+                      cartItems={cartItems}
+                      onSelectMood={handleInlineSwitchMood}
+                      onAddItemsToCart={handleAddMultipleToCart}
+                      onRemoveItemsFromCart={removeMultipleItems}
+                      onOpenCart={() => setCartOpen(true)}
+                      onChangeMoodClick={() => scrollToElement('six-moods')}
+                    />
+                  </Suspense>
+                </div>
 
-                <PickASilkSection
-                  cartItems={cartItems}
-                  wishlistIds={wishlistIds}
-                  onSelectSilkCard={handleTryLookFromCatalog}
-                  onToggleWishlist={handleToggleWishlist}
-                  onAddItemsToCart={handleAddMultipleToCart}
-                  onRemoveItemsFromCart={removeMultipleItems}
-                />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="pick-a-silk" />}>
+                    <PickASilkSection
+                      cartItems={cartItems}
+                      wishlistIds={wishlistIds}
+                      onSelectSilkCard={handleTryLookFromCatalog}
+                      onToggleWishlist={handleToggleWishlist}
+                      onAddItemsToCart={handleAddMultipleToCart}
+                      onRemoveItemsFromCart={removeMultipleItems}
+                    />
+                  </Suspense>
+                </div>
 
-                <FeelTheDrapeSection onSelectSilkCard={handleTryLookFromCatalog} />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="feel-the-drape" />}>
+                    <FeelTheDrapeSection onSelectSilkCard={handleTryLookFromCatalog} />
+                  </Suspense>
+                </div>
 
-                <OurCollectionSection
-                  activeCategory={activeCategory}
-                  cartItems={cartItems}
-                  wishlistIds={wishlistIds}
-                  onTryLook={handleTryLookFromCatalog}
-                  onToggleWishlist={handleToggleWishlist}
-                  onAddItemsToCart={handleAddMultipleToCart}
-                  onRemoveItemsFromCart={removeMultipleItems}
-                  onBuyNow={handleBuyNowItem}
-                />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="collection-catalog" />}>
+                    <OurCollectionSection
+                      activeCategory={activeCategory}
+                      cartItems={cartItems}
+                      wishlistIds={wishlistIds}
+                      onTryLook={handleTryLookFromCatalog}
+                      onToggleWishlist={handleToggleWishlist}
+                      onAddItemsToCart={handleAddMultipleToCart}
+                      onRemoveItemsFromCart={removeMultipleItems}
+                      onBuyNow={handleBuyNowItem}
+                    />
+                  </Suspense>
+                </div>
 
-                <OurStorySection
-                  onExploreCollection={() => scrollToElement('collection-catalog')}
-                />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="our-story" />}>
+                    <OurStorySection
+                      onExploreCollection={() => scrollToElement('collection-catalog')}
+                    />
+                  </Suspense>
+                </div>
 
-                <BridalEditSection
-                  onTryLook={handleTryLookFromCatalog}
-                  onAddToCart={(item, openDrawer) => handleAddToCart(item, Boolean(openDrawer && false))}
-                  onBuyNow={handleBuyNowItem}
-                />
+                <div className="atelier-cv-section">
+                  <Suspense fallback={<SectionShimmerFallback id="bridal-edit" />}>
+                    <BridalEditSection
+                      onTryLook={handleTryLookFromCatalog}
+                      onAddToCart={(item, openDrawer) => handleAddToCart(item, Boolean(openDrawer && false))}
+                      onBuyNow={handleBuyNowItem}
+                    />
+                  </Suspense>
+                </div>
               </>
             )}
 
-            <ReviewsAndFooterSection
-              onSelectCategory={handleSelectNavCategory}
-              onOpenOrders={isAdmin ? undefined : handleOpenOrders}
-              onOpenAdmin={isAdmin ? handleOpenAdmin : undefined}
-            />
+            <div className="atelier-cv-section">
+              <Suspense fallback={<SectionShimmerFallback />}>
+                <ReviewsAndFooterSection
+                  onSelectCategory={handleSelectNavCategory}
+                  onOpenOrders={isAdmin ? undefined : handleOpenOrders}
+                  onOpenAdmin={isAdmin ? handleOpenAdmin : undefined}
+                />
+              </Suspense>
+            </div>
           </main>
         </div>
       )}
 
-      <CartDrawer
-          isOpen={cartOpen}
-          items={cartItems}
-          onClose={() => setCartOpen(false)}
-          onUpdateQuantity={updateQuantity}
-          onRemoveItem={removeItem}
-          onProceedToBuy={handleProceedToCheckout}
-        />
+      <Suspense fallback={null}>
+        {cartOpen && (
+          <CartDrawer
+            isOpen={cartOpen}
+            items={cartItems}
+            onClose={() => setCartOpen(false)}
+            onUpdateQuantity={updateQuantity}
+            onRemoveItem={removeItem}
+            onProceedToBuy={handleProceedToCheckout}
+          />
+        )}
 
-        <SearchModal
-          isOpen={searchOpen}
-          cartItems={cartItems}
-          onClose={() => setSearchOpen(false)}
-          onSelectProduct={handleOpenProduct}
-          onSelectLook={handleTryLookFromCatalog}
-          onAddToBag={(item) => handleAddToCart(buildCartItemFromSearch(item), false)}
-          onBuyNow={(item) => handleBuyNowItem(buildCartItemFromSearch(item))}
-        />
+        {searchOpen && (
+          <SearchModal
+            isOpen={searchOpen}
+            cartItems={cartItems}
+            onClose={() => setSearchOpen(false)}
+            onSelectProduct={handleOpenProduct}
+            onSelectLook={handleTryLookFromCatalog}
+            onAddToBag={(item) => handleAddToCart(buildCartItemFromSearch(item), false)}
+            onBuyNow={(item) => handleBuyNowItem(buildCartItemFromSearch(item))}
+          />
+        )}
 
-        <WishlistDrawer
-          isOpen={wishlistOpen}
-          wishlistIds={wishlistIds}
-          onClose={() => setWishlistOpen(false)}
-          onRemove={handleToggleWishlist}
-          onSelectProduct={handleOpenProduct}
-          onTryLook={handleTryLookFromCatalog}
-        />
+        {wishlistOpen && (
+          <WishlistDrawer
+            isOpen={wishlistOpen}
+            wishlistIds={wishlistIds}
+            onClose={() => setWishlistOpen(false)}
+            onRemove={handleToggleWishlist}
+            onSelectProduct={handleOpenProduct}
+            onTryLook={handleTryLookFromCatalog}
+          />
+        )}
 
-        <AccountModal
-          isOpen={accountOpen}
-          onClose={() => setAccountOpen(false)}
-          onProceedToCheckout={handleProceedToCheckout}
-          onOpenOrders={isAdmin ? undefined : handleOpenOrders}
-          onOpenAdmin={isAdmin ? handleOpenAdmin : undefined}
-        />
+        {accountOpen && (
+          <AccountModal
+            isOpen={accountOpen}
+            onClose={() => setAccountOpen(false)}
+            onProceedToCheckout={handleProceedToCheckout}
+            onOpenOrders={isAdmin ? undefined : handleOpenOrders}
+            onOpenAdmin={isAdmin ? handleOpenAdmin : undefined}
+          />
+        )}
 
-        <GoogleAuthModal
-          isOpen={authModalOpen}
-          pendingCheckout={pendingCheckoutAfterAuth}
-          onClose={() => {
-            setAuthModalOpen(false);
-            setPendingCheckoutAfterAuth(false);
-            try {
-              window.localStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
-            } catch {
-              // ignore
-            }
-          }}
-        />
+        {authModalOpen && (
+          <GoogleAuthModal
+            isOpen={authModalOpen}
+            pendingCheckout={pendingCheckoutAfterAuth}
+            onClose={() => {
+              setAuthModalOpen(false);
+              setPendingCheckoutAfterAuth(false);
+              try {
+                window.localStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+              } catch {
+                // ignore
+              }
+            }}
+          />
+        )}
+      </Suspense>
 
+      <Suspense fallback={null}>
         <AnalyticsAndConsent disabled={view.mode === 'admin'} />
+      </Suspense>
     </MotionConfig>
   );
 }

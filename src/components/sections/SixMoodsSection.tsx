@@ -277,7 +277,11 @@ const MoodArchCard: React.FC<MoodArchCardProps> = ({
               <img
                 src={mood.image}
                 alt={`${mood.title} — ${mood.subtitle}`}
+                width={400}
+                height={533}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
                 loading="lazy"
+                decoding="async"
                 style={
                   mood.objectPosition
                     ? { objectPosition: mood.objectPosition }
@@ -497,6 +501,10 @@ export const SixMoodsSection: React.FC<SixMoodsSectionProps> = ({
               <img
                 src={activeMoodItem.image}
                 alt={`${activeMoodItem.title} — ${activeMoodItem.subtitle}`}
+                width={360}
+                height={450}
+                loading="lazy"
+                decoding="async"
                 style={
                   activeMoodItem.objectPosition
                     ? { objectPosition: activeMoodItem.objectPosition }
@@ -535,11 +543,10 @@ export const SixMoodsSection: React.FC<SixMoodsSectionProps> = ({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleMoodClick(mood)}
-                    className={`inline-flex h-[40px] shrink-0 snap-start items-center rounded-full border px-4 font-sans text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'border-[#3E0711] bg-[#3E0711] text-[#F9F1E9]'
-                        : 'border-[#C9963B]/50 bg-[#FFFDF9] text-[#3E0711]'
-                    }`}
+                    className={`inline-flex h-[40px] shrink-0 snap-start items-center rounded-full border px-4 font-sans text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-colors cursor-pointer ${isSelected
+                      ? 'border-[#3E0711] bg-[#3E0711] text-[#F9F1E9]'
+                      : 'border-[#C9963B]/50 bg-[#FFFDF9] text-[#3E0711]'
+                      }`}
                   >
                     {mood.title}
                   </button>

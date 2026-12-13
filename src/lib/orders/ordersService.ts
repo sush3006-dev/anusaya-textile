@@ -164,6 +164,16 @@ export function getEstimatedDeliveryText(order: CustomerOrderRecord): string {
   return '3–5 business days';
 }
 
+export const ORDER_SELECT_COLUMNS =
+  'id, order_number, user_id, customer_name, customer_email, customer_phone, shipping_address, items, total_amount, payment_method, payment_status, order_status, transaction_ref, courier_partner, awb_number, tracking_url, estimated_delivery, cancellation_reason, cancelled_at, tracking_events, created_at';
+
+export function isMissingOrderColumnError(
+  err: { code?: string; message?: string } | null
+): boolean {
+  if (!err) return false;
+  return err.code === '42703' || err.code === 'PGRST204';
+}
+
 export function normalizeOrderRow(rawInput: Record<string, unknown> | null | undefined): CustomerOrderRecord {
   const raw = rawInput && typeof rawInput === 'object' ? rawInput : {};
   const shippingRaw =
@@ -267,10 +277,19 @@ export async function fetchMyOrders(): Promise<{
     };
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('orders')
-    .select('*')
+    .select(ORDER_SELECT_COLUMNS)
     .order('created_at', { ascending: false });
+
+  if (error && isMissingOrderColumnError(error)) {
+    const fallback = await supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error) {
     console.error('[Orders] Fetch orders error:', error);

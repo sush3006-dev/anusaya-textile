@@ -312,7 +312,10 @@ export const AdminInsightsRow: React.FC<AdminInsightsRowProps> = ({
                         <img
                           src={saree.imageSrc}
                           alt={saree.name}
+                          width={44}
+                          height={56}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-top"
                         />
                       ) : (
@@ -481,7 +484,10 @@ export const AdminInsightsRow: React.FC<AdminInsightsRowProps> = ({
                         <img
                           src={item.imageSrc}
                           alt={item.sareeTitle}
+                          width={40}
+                          height={48}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-top"
                         />
                       ) : (
