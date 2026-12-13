@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import heroPosterImg from '../../assets/images/hero_heritage_saree_1796760876897.jpg';
 
 interface HeroBannerProps {
   introDissolving?: boolean;
@@ -19,45 +18,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hasLeftHeroRef = useRef(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [deferredVideoSrc, setDeferredVideoSrc] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const isSmall = window.matchMedia('(max-width: 767px)').matches;
-    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-    const saveData = Boolean(
-      (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-    );
-    return isSmall || isCoarse || saveData ? null : '/videos/hero-showroom.mp4';
-  });
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false
+  );
 
-  // Detect < 768px so mobile keeps seamless looping & shorter slide, while desktop behavior stays intact
+  // Sync mobile viewport flag on resize only without flashing initial mount props
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const sync = () => setIsMobileViewport(mq.matches);
-    sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
-
-  // Defer hero <video> download on mobile/coarse/data-saver until after first paint / idle
-  useEffect(() => {
-    if (deferredVideoSrc) return;
-    if (!introDissolving) return;
-
-    const attachVideo = () => setDeferredVideoSrc('/videos/hero-showroom.mp4');
-    const winWithIdle = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof winWithIdle.requestIdleCallback === 'function') {
-      const idleId = winWithIdle.requestIdleCallback(attachVideo, { timeout: 1200 });
-      return () => winWithIdle.cancelIdleCallback?.(idleId);
-    }
-
-    const timer = window.setTimeout(attachVideo, 900);
-    return () => window.clearTimeout(timer);
-  }, [deferredVideoSrc, introDissolving]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -109,10 +82,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => observer.disconnect();
   }, [shouldReduceMotion, isMobileViewport]);
 
-  // Hold hero curtain video at frame 0 behind the opaque intro, then start playing once intro begins dissolving
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !deferredVideoSrc || shouldReduceMotion) return;
+    if (!video || shouldReduceMotion) return;
 
     if (!introDissolving) {
       video.pause();
@@ -123,7 +95,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     }
 
     void video.play().catch(() => {});
-  }, [deferredVideoSrc, introDissolving, shouldReduceMotion]);
+  }, [introDissolving, shouldReduceMotion]);
 
   return (
     <section
@@ -131,31 +103,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       aria-label="Anusaya Textile Heritage Showroom"
       className="hero-mobile-shell relative flex flex-col md:block md:h-screen md:min-h-[640px] w-full overflow-hidden bg-[#2B080E] md:bg-[#3E0711]"
     >
-      {/* Part A (Mobile ~68% / 64% on <700px height): Unobstructed Arch, Chandelier & Saree Stage | Desktop: Full-Bleed */}
-      <div className="relative flex-1 min-h-[64%] md:min-h-0 md:absolute md:inset-0 md:h-full md:w-full overflow-hidden bg-[#3E0711]">
-        {/* Immediate static heritage visual for instant mobile/Android FCP & LCP */}
-        <img
-          src={heroPosterImg}
-          alt="Anusaya Textile Heritage Silk Atelier"
-          fetchPriority="high"
-          decoding="sync"
+      {/* Single Clean Hero Stage Layer over Deep Velvet Maroon Gradient Fallback */}
+      <div className="bg-velvet-maroon relative flex-1 min-h-[64%] md:min-h-0 md:absolute md:inset-0 md:h-full md:w-full overflow-hidden">
+        <video
+          ref={videoRef}
+          src="/videos/hero-showroom.mp4"
+          autoPlay={!shouldReduceMotion && introDissolving}
+          muted
+          playsInline
+          loop={isMobileViewport && !shouldReduceMotion}
+          preload="auto"
           className="h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
         />
-        {deferredVideoSrc && (
-          <video
-            ref={videoRef}
-            src={deferredVideoSrc}
-            poster={heroPosterImg}
-            autoPlay={!shouldReduceMotion && introDissolving}
-            muted
-            playsInline
-            loop={isMobileViewport && !shouldReduceMotion}
-            preload={isMobileViewport ? 'none' : 'metadata'}
-            className="absolute inset-0 h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
-          />
-        )}
 
-        {/* Subtle ~80px Top Gradient Only Behind Navbar Icons (No Darkening Wash Over Upper Image on Mobile) */}
+        {/* Subtle ~80px Top Gradient Only Behind Navbar Icons */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 inset-x-0 z-10 h-20 md:h-40 bg-gradient-to-b from-[#2B080E]/55 via-[#2B080E]/15 md:from-[#3E0711]/80 md:via-[#3E0711]/25 to-transparent"
@@ -168,7 +129,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         />
       </div>
 
-      {/* Part B: Renders Hero <h1> immediately at opacity: 1 (zero JS/video LCP blocking) */}
+      {/* Immediate Hero Typography & CTAs at opacity: 1 */}
       <div className="relative z-20 shrink-0 min-h-[32%] [@media(max-height:699px)]:min-h-[36%] md:min-h-0 md:flex md:h-full md:w-full md:flex-col md:items-center md:justify-end bg-[#2B080E]/[0.92] md:bg-transparent px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [@media(max-height:699px)]:pt-3.5 [@media(max-height:699px)]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-8 md:pt-0 md:pb-16 text-center">
         {/* Soft 40px Gradient Feather Above Mobile Text Panel Seam */}
         <div
