@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
+import heroPosterImg from '../../assets/images/hero_heritage_saree_1796760876897.jpg';
 
 interface HeroBannerProps {
   introDissolving?: boolean;
@@ -7,7 +8,6 @@ interface HeroBannerProps {
   onWatchDrapeClick: () => void;
 }
 
-const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 const SHOWROOM_REPLAY_START_SECONDS = 3.5;
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
@@ -20,7 +20,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const hasLeftHeroRef = useRef(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [mediaVisible, setMediaVisible] = useState(true);
   const [deferredVideoSrc, setDeferredVideoSrc] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     const isSmall = window.matchMedia('(max-width: 767px)').matches;
@@ -69,7 +68,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       if (Number.isFinite(video.duration) && video.duration > 0) {
         video.currentTime = Math.max(0, video.duration - 0.01);
       }
-      setMediaVisible(true);
     };
 
     if (video.readyState >= 1) {
@@ -127,26 +125,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     void video.play().catch(() => {});
   }, [deferredVideoSrc, introDissolving, shouldReduceMotion]);
 
-  const readyToReveal = mediaVisible && introDissolving;
-
-  const animateInitial = shouldReduceMotion
-    ? { opacity: 0 }
-    : { opacity: 0, y: isMobileViewport ? 12 : 16 };
-
-  const animateTarget = shouldReduceMotion
-    ? { opacity: readyToReveal ? 1 : 0 }
-    : readyToReveal
-      ? { opacity: 1, y: 0 }
-      : { opacity: 0, y: isMobileViewport ? 12 : 16 };
-
-  const animateTransition = shouldReduceMotion
-    ? { duration: 0.2 }
-    : {
-        duration: isMobileViewport ? 0.65 : 0.9,
-        delay: isMobileViewport ? 0.15 : 0.45,
-        ease: LUXURY_EASE,
-      };
-
   return (
     <section
       ref={heroRef}
@@ -157,24 +135,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       <div className="relative flex-1 min-h-[64%] md:min-h-0 md:absolute md:inset-0 md:h-full md:w-full overflow-hidden bg-[#3E0711]">
         {/* Immediate static heritage visual for instant mobile/Android FCP & LCP */}
         <img
-          src="/src/assets/images/hero_heritage_saree_1796760876897.jpg"
+          src={heroPosterImg}
           alt="Anusaya Textile Heritage Silk Atelier"
           fetchPriority="high"
-          decoding="async"
-          onLoad={() => setMediaVisible(true)}
+          decoding="sync"
           className="h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
         />
         {deferredVideoSrc && (
           <video
             ref={videoRef}
             src={deferredVideoSrc}
-            poster="/src/assets/images/hero_heritage_saree_1796760876897.jpg"
+            poster={heroPosterImg}
             autoPlay={!shouldReduceMotion && introDissolving}
             muted
             playsInline
             loop={isMobileViewport && !shouldReduceMotion}
-            preload="metadata"
-            onLoadedData={() => setMediaVisible(true)}
+            preload={isMobileViewport ? 'none' : 'metadata'}
             className="absolute inset-0 h-full w-full object-cover object-[center_35%] scale-100 md:object-top md:scale-[1.15] origin-top"
           />
         )}
@@ -192,7 +168,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         />
       </div>
 
-      {/* Part B (Mobile Bottom ~32% / 36% on <700px height): Deep Maroon Panel Below Subject | Desktop: Transparent Bottom Overlay */}
+      {/* Part B: Renders Hero <h1> immediately at opacity: 1 (zero JS/video LCP blocking) */}
       <div className="relative z-20 shrink-0 min-h-[32%] [@media(max-height:699px)]:min-h-[36%] md:min-h-0 md:flex md:h-full md:w-full md:flex-col md:items-center md:justify-end bg-[#2B080E]/[0.92] md:bg-transparent px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] [@media(max-height:699px)]:pt-3.5 [@media(max-height:699px)]:pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-8 md:pt-0 md:pb-16 text-center">
         {/* Soft 40px Gradient Feather Above Mobile Text Panel Seam */}
         <div
@@ -200,12 +176,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="pointer-events-none md:hidden absolute -top-10 inset-x-0 h-10 bg-gradient-to-b from-transparent to-[#2B080E]/[0.92]"
         />
 
-        <motion.div
-          initial={animateInitial}
-          animate={animateTarget}
-          transition={animateTransition}
-          className="mx-auto flex max-w-3xl w-full flex-col items-center"
-        >
+        <div className="mx-auto flex max-w-3xl w-full flex-col items-center opacity-100">
           <span className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.22em] md:tracking-[0.28em] text-[#E4B765]">
             HERITAGE SILK ATELIER
           </span>
@@ -235,7 +206,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <span aria-hidden="true" className="md:hidden">→</span>
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

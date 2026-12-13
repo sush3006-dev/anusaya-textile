@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { catalogSarees } from './data/mockData';
 import type { SearchCatalogItem } from './data/searchCatalog';
 import { tryTheLookByMood, type MoodSlug } from './data/tryTheLookData';
@@ -13,7 +14,6 @@ import {
   useCart,
   WISHLIST_STORAGE_KEY,
 } from './context/CartContext';
-import { BrandIntro } from './components/BrandIntro';
 import { Header, type NavCategory } from './components/sections/Header';
 import { HeroBanner } from './components/sections/HeroBanner';
 import { SixMoodsSection } from './components/sections/SixMoodsSection';
@@ -247,41 +247,6 @@ function StorefrontShell() {
       return false;
     }
   });
-  const [showIntro, setShowIntro] = useState(() => {
-    try {
-      const pathname = window.location.pathname.toLowerCase();
-      const isDirectRoute =
-        pathname.startsWith('/orders') ||
-        pathname.startsWith('/track') ||
-        pathname.startsWith('/admin');
-      const returningFromOAuth =
-        window.localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY) === '1' ||
-        window.localStorage.getItem(OAUTH_SIGNIN_PENDING_KEY) === '1' ||
-        window.location.search.includes('code=') ||
-        window.location.hash.includes('access_token=');
-      return !returningFromOAuth && !isDirectRoute;
-    } catch {
-      return true;
-    }
-  });
-  const [heroDissolveStarted, setHeroDissolveStarted] = useState(() => {
-    try {
-      const pathname = window.location.pathname.toLowerCase();
-      const isDirectRoute =
-        pathname.startsWith('/orders') ||
-        pathname.startsWith('/track') ||
-        pathname.startsWith('/admin');
-      return (
-        isDirectRoute ||
-        window.localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY) === '1' ||
-        window.localStorage.getItem(OAUTH_SIGNIN_PENDING_KEY) === '1' ||
-        window.location.search.includes('code=') ||
-        window.location.hash.includes('access_token=')
-      );
-    } catch {
-      return false;
-    }
-  });
 
   useEffect(() => {
     const handlePopState = () => {
@@ -445,8 +410,6 @@ function StorefrontShell() {
       setSearchOpen(false);
       setWishlistOpen(false);
       setPendingCheckoutAfterAuth(false);
-      setShowIntro(false);
-      setHeroDissolveStarted(true);
 
       if (window.location.pathname.toLowerCase() !== '/admin') {
         window.history.replaceState({}, '', '/admin');
@@ -468,8 +431,6 @@ function StorefrontShell() {
     if (attemptedAdmin) {
       const customerRouteKey = `${authUser.id}:home`;
       setPendingCheckoutAfterAuth(false);
-      setShowIntro(false);
-      setHeroDissolveStarted(true);
       if (window.location.pathname !== '/') {
         window.history.replaceState({}, '', '/');
       }
@@ -483,8 +444,6 @@ function StorefrontShell() {
 
     if (shouldResumeCheckout) {
       setPendingCheckoutAfterAuth(false);
-      setShowIntro(false);
-      setHeroDissolveStarted(true);
       setView({ mode: 'checkout' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -492,8 +451,6 @@ function StorefrontShell() {
 
     if (returnPath.startsWith('/orders') || returnPath.startsWith('/track')) {
       const targetTab = returnPath.startsWith('/track') ? 'track' : 'my-orders';
-      setShowIntro(false);
-      setHeroDissolveStarted(true);
       if (window.location.pathname !== returnPath) {
         window.history.pushState({}, '', returnPath);
       }
@@ -597,20 +554,21 @@ function StorefrontShell() {
     );
   };
 
+  const speedInsightsRoute =
+    view.mode === 'admin'
+      ? '/admin'
+      : view.mode === 'checkout'
+        ? '/checkout'
+        : view.mode === 'orders'
+          ? view.initialTab === 'track'
+            ? '/track'
+            : '/orders'
+          : view.mode === 'pdp'
+            ? '/pdp/[id]'
+            : '/';
+
   return (
     <MotionConfig reducedMotion="user">
-      <AnimatePresence>
-        {showIntro && (
-          <BrandIntro
-            onDissolveStart={() => setHeroDissolveStarted(true)}
-            onComplete={() => {
-              setHeroDissolveStarted(true);
-              setShowIntro(false);
-            }}
-          />
-        )}
-      </AnimatePresence>
-
       {view.mode === 'admin' ? (
         <Suspense fallback={<RouteShimmerFallback />}>
           <AdminDashboardPage onBackHome={handleGoHome} />
@@ -685,7 +643,7 @@ function StorefrontShell() {
             ) : (
               <>
                 <HeroBanner
-                  introDissolving={heroDissolveStarted}
+                  introDissolving
                   onExploreClick={() => scrollToElement('collection-catalog')}
                   onWatchDrapeClick={() => scrollToElement('feel-the-drape')}
                 />
@@ -844,6 +802,8 @@ function StorefrontShell() {
       <Suspense fallback={null}>
         <AnalyticsAndConsent disabled={view.mode === 'admin'} />
       </Suspense>
+
+      <SpeedInsights route={speedInsightsRoute} />
     </MotionConfig>
   );
 }
