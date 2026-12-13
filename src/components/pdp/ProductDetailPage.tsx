@@ -14,6 +14,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { catalogSarees, formatINR } from '../../data/mockData';
+import { trackSareeEvent } from '../../lib/analytics/trackSareeEvent';
 import type { CartItem, CatalogSaree } from '../../types/store';
 import { SilkImage } from '../ui/SilkImage';
 
@@ -38,7 +39,10 @@ function resolveIndianPinDelivery(pin: string): {
   let cityLabel = 'India Express Zone';
   let days = 4;
 
-  if (prefix3 === '411' || prefix3 === '412') {
+  if (prefix3 === '410') {
+    cityLabel = 'Panvel, Navi Mumbai / Raigad, Maharashtra';
+    days = 1;
+  } else if (prefix3 === '411' || prefix3 === '412') {
     cityLabel = 'Pune, Maharashtra';
     days = 2;
   } else if (prefix2 === '40') {
@@ -105,14 +109,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   );
   const [justAdded, setJustAdded] = useState(false);
 
-  // Reset local view state when navigating between sarees
+  // Reset local view state when navigating between sarees & track saree view
   useEffect(() => {
     setActiveSlotIdx(0);
     setSelectedSwatchIdx(0);
     setOpenAccordion('specs');
     setZoomActive(false);
     setJustAdded(false);
-  }, [saree.id]);
+
+    void trackSareeEvent({
+      sareeId: saree.id,
+      sareeTitle: saree.name,
+      sareePrice: saree.priceINR,
+      eventType: 'view_saree',
+    });
+  }, [saree.id, saree.name, saree.priceINR]);
 
   const activeSlot = saree.gallery[activeSlotIdx] || saree.gallery[0];
   const selectedSwatch = saree.swatches[selectedSwatchIdx] || saree.swatches[0];
@@ -458,31 +469,33 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Primary & Secondary Action Stack */}
             <div className="mt-6 space-y-3">
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#420810] px-6 py-3.5 text-sm font-semibold tracking-[0.04em] text-[#F5DC9B] shadow-md transition-colors hover:bg-[#5E0E1A]"
-              >
-                {justAdded ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    <span>Added to Your Bag</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>Add to Cart — {formatINR(saree.priceINR)}</span>
-                  </>
-                )}
-              </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#3E0711] bg-transparent px-5 py-3 text-sm font-semibold tracking-[0.04em] text-[#3E0711] transition-colors hover:bg-[#F5E9DC] cursor-pointer"
+                >
+                  {justAdded ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      <span>Added to Bag</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-4 w-4" />
+                      <span>Add to Bag</span>
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                className="bg-royal-gold flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-[0.04em] text-[#31050A] shadow-sm transition-transform hover:-translate-y-0.5"
-              >
-                <span>Buy Now (UPI / Card)</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#3E0711] px-5 py-3 text-sm font-semibold tracking-[0.04em] text-[#F9F1E9] shadow-md transition-colors hover:bg-[#570d1b] cursor-pointer"
+                >
+                  <span>Buy Now · {formatINR(saree.priceINR)}</span>
+                </button>
+              </div>
 
               <a
                 href={whatsappUrl}

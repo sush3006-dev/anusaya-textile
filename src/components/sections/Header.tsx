@@ -3,12 +3,17 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   Heart,
+  LogOut,
   Menu,
+  Package,
   Search,
+  ShieldCheck,
   ShoppingBag,
+  Truck,
   User,
   X,
 } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
 
 export const COLLECTION_CATEGORIES = [
   'Banarasi',
@@ -78,6 +83,8 @@ interface HeaderProps {
   onOpenWishlist: () => void;
   onOpenCart: () => void;
   onOpenAccount: () => void;
+  onOpenOrders?: (tab?: 'my-orders' | 'track') => void;
+  onOpenAdmin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -91,12 +98,40 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenWishlist,
   onOpenCart,
   onOpenAccount,
+  onOpenOrders,
+  onOpenAdmin,
 }) => {
+  const { authUser, isAdmin, signOut } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [scrolled8, setScrolled8] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const collectionsRef = useRef<HTMLDivElement | null>(null);
+  const accountDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!accountDropdownOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        accountDropdownRef.current &&
+        !accountDropdownRef.current.contains(event.target as Node)
+      ) {
+        setAccountDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountDropdownOpen(false);
+    };
+
+    window.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountDropdownOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -160,18 +195,16 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isSolid
-            ? 'bg-[#3E0711]/95 backdrop-blur-md border-b border-[#E4B765]/35 shadow-lg'
-            : scrolled8
-              ? 'bg-gradient-to-b from-[#3E0711]/90 via-[#3E0711]/55 to-transparent border-b border-[#E4B765]/25'
-              : 'bg-gradient-to-b from-[#3E0711]/90 via-[#3E0711]/55 to-transparent border-b border-transparent md:border-[#E4B765]/25'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isSolid
+          ? 'bg-[#3E0711]/95 backdrop-blur-md border-b border-[#E4B765]/35 shadow-lg'
+          : scrolled8
+            ? 'bg-gradient-to-b from-[#3E0711]/90 via-[#3E0711]/55 to-transparent border-b border-[#E4B765]/25'
+            : 'bg-gradient-to-b from-[#3E0711]/90 via-[#3E0711]/55 to-transparent border-b border-transparent md:border-[#E4B765]/25'
+          }`}
       >
         <div
-          className={`w-full px-5 sm:px-6 md:px-12 lg:px-16 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between transition-all duration-300 ${
-            isSolid ? 'h-14 md:h-20' : 'h-14 md:h-20 lg:h-24'
-          }`}
+          className={`w-full px-5 sm:px-6 md:px-12 lg:px-16 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between transition-all duration-300 ${isSolid ? 'h-14 md:h-20' : 'h-14 md:h-20 lg:h-24'
+            }`}
         >
           {/* Left Zone: Mobile Devanagari Brand (32px crest on <768px) + Desktop Navigation (>=768px) */}
           <div className="md:justify-self-start flex items-center">
@@ -327,14 +360,119 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenAccount}
-              aria-label="Patron account"
-              className="hidden lg:inline-flex items-center justify-center text-[#F9F1E9] transition-colors hover:text-[#E4B765] cursor-pointer"
-            >
-              <User className="w-[19px] h-[19px]" strokeWidth={1.5} />
-            </button>
+            {/* Desktop Account Dropdown (when signed in) or Sign-In Trigger */}
+            <div ref={accountDropdownRef} className="relative hidden lg:block">
+              <button
+                type="button"
+                onClick={() => {
+                  if (authUser) {
+                    setAccountDropdownOpen((prev) => !prev);
+                  } else {
+                    onOpenAccount();
+                  }
+                }}
+                aria-label="Patron account menu"
+                aria-expanded={authUser ? accountDropdownOpen : undefined}
+                className="relative inline-flex items-center justify-center text-[#F9F1E9] transition-colors hover:text-[#E4B765] cursor-pointer"
+              >
+                <User className="w-[19px] h-[19px]" strokeWidth={1.5} />
+                {authUser && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-[#E4B765]"
+                  />
+                )}
+              </button>
+
+              <AnimatePresence>
+                {authUser && accountDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.18 }}
+                    className="absolute right-0 top-full mt-3.5 w-64 rounded-2xl border border-[#C9963B]/55 bg-[#F9F1E9] py-2.5 text-[#3E0711] shadow-[0_18px_40px_rgba(43,8,14,0.28)]"
+                  >
+                    <div className="border-b border-[#E6D2AE]/70 px-4 pb-2.5">
+                      <p className="truncate font-serif text-base font-medium text-[#3E0711]">
+                        {authUser.fullName || 'Anusaya Patron'}
+                      </p>
+                      <p className="truncate font-sans text-[11px] text-[#6E5A5D]">
+                        {authUser.email}
+                      </p>
+                    </div>
+
+                    <div className="py-1">
+                      {!isAdmin && onOpenOrders && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAccountDropdownOpen(false);
+                              onOpenOrders('my-orders');
+                            }}
+                            className="flex w-full items-center gap-2.5 px-4 py-2 font-sans text-xs font-medium text-[#3E0711] transition-colors hover:bg-[#EFE4DA] cursor-pointer"
+                          >
+                            <Package className="h-3.5 w-3.5 text-[#9A702C]" />
+                            <span>My Orders</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAccountDropdownOpen(false);
+                              onOpenOrders('track');
+                            }}
+                            className="flex w-full items-center gap-2.5 px-4 py-2 font-sans text-xs font-medium text-[#3E0711] transition-colors hover:bg-[#EFE4DA] cursor-pointer"
+                          >
+                            <Truck className="h-3.5 w-3.5 text-[#9A702C]" />
+                            <span>Track Order</span>
+                          </button>
+                        </>
+                      )}
+
+                      {isAdmin && onOpenAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountDropdownOpen(false);
+                            onOpenAdmin();
+                          }}
+                          className="flex w-full items-center gap-2.5 px-4 py-2 font-sans text-xs font-semibold text-[#9A702C] transition-colors hover:bg-[#EFE4DA] cursor-pointer"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <span>Admin Dashboard</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="border-t border-[#E6D2AE]/70 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountDropdownOpen(false);
+                          void signOut();
+                        }}
+                        className="flex w-full items-center gap-2.5 px-4 py-2 font-sans text-xs font-medium text-[#6E5A5D] transition-colors hover:bg-[#EFE4DA] hover:text-[#3E0711] cursor-pointer"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {isAdmin && onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#E4B765]/75 bg-[#2B080E]/65 px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E4B765] transition-colors hover:bg-[#E4B765] hover:text-[#3E0711] cursor-pointer"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Admin Dashboard</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -510,17 +648,45 @@ export const Header: React.FC<HeaderProps> = ({
                     </span>
                   )}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenAccount();
-                  }}
-                  className="flex min-h-[48px] w-full items-center gap-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#3E0711] transition-colors hover:text-[#9A702C] cursor-pointer"
-                >
-                  <User className="h-4 w-4 text-[#C9963B]" strokeWidth={1.6} />
-                  <span>Patron Account</span>
-                </button>
+                {!isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenAccount();
+                    }}
+                    className="flex min-h-[48px] w-full items-center gap-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#3E0711] transition-colors hover:text-[#9A702C] cursor-pointer"
+                  >
+                    <User className="h-4 w-4 text-[#C9963B]" strokeWidth={1.6} />
+                    <span>Patron Account</span>
+                  </button>
+                )}
+                {!isAdmin && onOpenOrders && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenOrders('my-orders');
+                    }}
+                    className="flex min-h-[48px] w-full items-center gap-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#3E0711] transition-colors hover:text-[#9A702C] cursor-pointer"
+                  >
+                    <ChevronDown className="h-4 w-4 -rotate-90 text-[#C9963B]" strokeWidth={1.6} />
+                    <span>My Orders &amp; Track</span>
+                  </button>
+                )}
+                {isAdmin && onOpenAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenAdmin();
+                    }}
+                    className="flex min-h-[48px] w-full items-center gap-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#9A702C] transition-colors hover:text-[#3E0711] cursor-pointer"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#C9963B]" strokeWidth={1.6} />
+                    <span>Admin Dashboard</span>
+                  </button>
+                )}
               </div>
             </motion.aside>
           </>

@@ -30,6 +30,7 @@ interface OurCollectionSectionProps {
   onToggleWishlist: (lookId: string) => void;
   onAddItemsToCart: (items: CartItem[], openDrawer?: boolean) => void;
   onRemoveItemsFromCart: (ids: string[]) => void;
+  onBuyNow?: (item: CartItem) => void;
 }
 
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
@@ -83,6 +84,7 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
   onToggleWishlist,
   onAddItemsToCart,
   onRemoveItemsFromCart,
+  onBuyNow,
 }) => {
   const [selectedTab, setSelectedTab] = useState<CollectionFilterTab>('all');
   const [showAll, setShowAll] = useState(false);
@@ -190,6 +192,24 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
     }, 3500);
   };
 
+  const buildCollectionCartItem = (look: CuratedMoodLook): CartItem => {
+    const sareeSpot = look.hotspots[0];
+    const moodTitle = TRY_THE_LOOK_MOODS[look.moodSlug].title;
+    return {
+      id: `${look.id}-piece-1-Classic 6m`,
+      catalogId: 'kanjivaram-devayani-maroon',
+      name: sareeSpot.name,
+      sku: `ATL-${look.moodSlug.slice(0, 3).toUpperCase()}-${look.lookNumber}1`,
+      weaveType: look.weaveType,
+      shadeName: `${moodTitle} · Classic 6m`,
+      priceINR: sareeSpot.price,
+      quantity: 1,
+      image: look.modelImage,
+      imageFilterClass: '!object-contain bg-[#F6EFEA] p-1',
+      fallbackGradient: look.fallbackGradient,
+    };
+  };
+
   const handleToggleCartSaree = (
     event: React.MouseEvent<HTMLButtonElement>,
     look: CuratedMoodLook
@@ -210,25 +230,21 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
       return;
     }
 
-    const moodTitle = TRY_THE_LOOK_MOODS[look.moodSlug].title;
-    const itemId = `${look.id}-piece-1-Classic 6m`;
+    const cartItem = buildCollectionCartItem(look);
+    onAddItemsToCart([cartItem], true);
+  };
 
-    const cartItem: CartItem = {
-      id: itemId,
-      catalogId: 'kanjivaram-devayani-maroon',
-      name: sareeSpot.name,
-      sku: `ATL-${look.moodSlug.slice(0, 3).toUpperCase()}-${look.lookNumber}1`,
-      weaveType: look.weaveType,
-      shadeName: `${moodTitle} · Classic 6m`,
-      priceINR: sareeSpot.price,
-      quantity: 1,
-      image: look.modelImage,
-      imageFilterClass: '!object-contain bg-[#F6EFEA] p-1',
-      fallbackGradient: look.fallbackGradient,
-    };
-
-    onAddItemsToCart([cartItem], false);
-    showToast(`Added ${sareeSpot.name} to bag`, 'add', [cartItem]);
+  const handleBuyNowSaree = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    look: CuratedMoodLook
+  ) => {
+    event.stopPropagation();
+    const cartItem = buildCollectionCartItem(look);
+    if (onBuyNow) {
+      onBuyNow(cartItem);
+    } else {
+      onAddItemsToCart([cartItem], true);
+    }
   };
 
   const handleUndoToastAction = () => {
@@ -383,8 +399,7 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
                     setSelectedTab(tab.key);
                     setShowAll(false);
                   }}
-                  className={`group/pill snap-start inline-flex h-[36px] md:h-auto md:min-h-[40px] shrink-0 items-center gap-[8px] rounded-full px-3.5 md:px-[18px] font-sans text-[12px] md:text-[13px] font-medium tracking-[0.06em] md:tracking-[0.02em] transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                    isActive
+                  className={`group/pill snap-start inline-flex h-[36px] md:h-auto md:min-h-[40px] shrink-0 items-center gap-[8px] rounded-full px-3.5 md:px-[18px] font-sans text-[12px] md:text-[13px] font-medium tracking-[0.06em] md:tracking-[0.02em] transition-all duration-200 cursor-pointer whitespace-nowrap ${isActive
                     ? 'border border-[#C9963B] bg-[#3E0711] text-[#F9F1E9] shadow-[0_6px_16px_rgba(62,7,17,0.16)]'
                     : 'border border-[#DFC498] bg-white/85 text-[#3E0711] hover:-translate-y-0.5 hover:border-[#3E0711]/70 hover:bg-white'
                     }`}
@@ -617,37 +632,49 @@ export const OurCollectionSection: React.FC<OurCollectionSectionProps> = ({
                         </h3>
                       </div>
 
-                      {/* Bottom Price & Reversible Cart Toggle Row */}
-                      <div className="mt-2 flex flex-col items-stretch gap-2 border-t border-[#F2E9E1] pt-2 md:flex-row md:items-center md:justify-between">
+                      {/* Bottom Price & Add to Bag / Buy Now Row */}
+                      <div className="mt-2 flex flex-col gap-2 border-t border-[#F2E9E1] pt-2">
                         <span className="tabular-price font-sans text-[15px] md:text-[14px] font-semibold md:font-bold text-[#2B080E]">
                           {formatINR(sareeSpot.price)}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={(e) => handleToggleCartSaree(e, look)}
-                          aria-label={
-                            isInCart
-                              ? `Remove ${sareeSpot.name} from bag`
-                              : `Add ${sareeSpot.name} to bag`
-                          }
-                          className={`group/add inline-flex h-[40px] w-full md:h-8 md:w-auto items-center justify-center gap-1.5 rounded-full px-3 font-sans text-[12px] md:text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${isInCart
-                            ? 'border border-[#3E0711] bg-[#3E0711] text-[#F9F1E9] hover:border-[#6B1222] hover:bg-[#6B1222] hover:text-white'
-                            : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#3E0711] hover:text-[#F9F1E9]'
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => handleToggleCartSaree(e, look)}
+                            aria-label={
+                              isInCart
+                                ? `Remove ${sareeSpot.name} from bag`
+                                : `Add ${sareeSpot.name} to bag`
+                            }
+                            className={`group/add inline-flex min-h-[40px] md:min-h-[34px] items-center justify-center gap-1 rounded-full px-2 font-sans text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                              isInCart
+                                ? 'border border-[#3E0711] bg-[#F5E9DC] text-[#3E0711] hover:border-[#6B1222] hover:text-[#6B1222]'
+                                : 'border border-[#3E0711] bg-transparent text-[#3E0711] hover:bg-[#F5E9DC]'
                             }`}
-                        >
-                          {isInCart ? (
-                            <>
-                              <span className="group-hover/add:hidden">✓ Added</span>
-                              <span className="hidden group-hover/add:inline">✕ Remove</span>
-                            </>
-                          ) : (
-                            <>
-                              <ShoppingCart className="h-3.5 w-3.5 md:h-3 md:w-3 stroke-[2]" />
-                              <span>Add</span>
-                            </>
-                          )}
-                        </button>
+                          >
+                            {isInCart ? (
+                              <>
+                                <span className="group-hover/add:hidden">✓ In Bag</span>
+                                <span className="hidden group-hover/add:inline">✕ Remove</span>
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingCart className="h-3 w-3 shrink-0 stroke-[2]" />
+                                <span>Add to Bag</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => handleBuyNowSaree(e, look)}
+                            aria-label={`Buy ${sareeSpot.name} now`}
+                            className="inline-flex min-h-[40px] md:min-h-[34px] items-center justify-center rounded-full bg-[#3E0711] px-2 font-sans text-[11px] font-bold text-[#F9F1E9] transition-colors hover:bg-[#520a18] cursor-pointer whitespace-nowrap"
+                          >
+                            Buy Now
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>

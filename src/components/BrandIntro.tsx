@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export const TUNING = {
-  sessionStorageKey: 'anusaya_brand_intro_seen_v1',
   brandLogoSrc: '/images/anusaya-logo.png',
   fallbackMonogram: 'अ',
   brandNameDevanagari: 'अनुसया',
@@ -10,51 +9,38 @@ export const TUNING = {
   tagline: 'सौंदर्याचा पारंपरिक साज',
   skipUnlockDelaySec: 0.8,
   emblemReveal: {
-    delaySec: 0.2,
-    durationSec: 0.75,
-    ease: [0.22, 1, 0.36, 1] as const,
-  },
-  brandNameReveal: {
-    delaySec: 0.55,
+    delaySec: 0.1,
     durationSec: 0.65,
     ease: [0.22, 1, 0.36, 1] as const,
   },
+  brandNameReveal: {
+    delaySec: 0.4,
+    durationSec: 0.55,
+    ease: [0.22, 1, 0.36, 1] as const,
+  },
   taglineAndRulesReveal: {
-    delaySec: 0.9,
-    durationSec: 0.85,
+    delaySec: 0.65,
+    durationSec: 0.6,
     ease: [0.22, 1, 0.36, 1] as const,
   },
   centerpieceFadeOut: {
-    delaySec: 2.5,
-    durationSec: 0.38,
+    delaySec: 1.8,
+    durationSec: 0.42,
+    ease: [0.22, 1, 0.36, 1] as const,
   },
-  curtainPart: {
-    delaySec: 2.55,
-    durationSec: 1.15,
-    ease: [0.76, 0, 0.24, 1] as const,
+  curtainDissolve: {
+    delaySec: 2.25,
+    durationSec: 0.9,
+    ease: [0.22, 1, 0.36, 1] as const,
   },
-  skipCurtainDurationSec: 0.55,
-  completeDelaySec: 3.72,
-  reducedMotionFadeSec: 0.4,
+  skipCenterFadeSec: 0.16,
+  skipCurtainDurationSec: 0.45,
+  completeDelaySec: 3.18,
+  reducedMotionFadeSec: 0.35,
 } as const;
 
-export function hasSeenBrandIntro(): boolean {
-  try {
-    return window.sessionStorage.getItem(TUNING.sessionStorageKey) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function markBrandIntroSeen(): void {
-  try {
-    window.sessionStorage.setItem(TUNING.sessionStorageKey, '1');
-  } catch {
-    // Allow playback cleanly if sessionStorage is restricted
-  }
-}
-
 interface BrandIntroProps {
+  onDissolveStart?: () => void;
   onComplete: () => void;
 }
 
@@ -65,16 +51,20 @@ const PLEATED_CURTAIN_BG = [
   'linear-gradient(180deg, #3E0711 0%, #2B080E 100%)',
 ].join(', ');
 
-export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
+export const BrandIntro: React.FC<BrandIntroProps> = ({
+  onDissolveStart,
+  onComplete,
+}) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [logoFailed, setLogoFailed] = useState(false);
   const [canSkip, setCanSkip] = useState(false);
   const [isSkipping, setIsSkipping] = useState(false);
-  const [curtainOpen, setCurtainOpen] = useState(false);
+  const [curtainDissolving, setCurtainDissolving] = useState(false);
   const [centerFadeOut, setCenterFadeOut] = useState(false);
   const [reducedFadeOut, setReducedFadeOut] = useState(false);
 
   const completedRef = useRef(false);
+  const dissolveStartedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
   const clearScheduledTimers = useCallback(() => {
@@ -82,20 +72,34 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
     timersRef.current = [];
   }, []);
 
+  const triggerDissolve = useCallback(() => {
+    if (!dissolveStartedRef.current) {
+      dissolveStartedRef.current = true;
+      onDissolveStart?.();
+    }
+    setCurtainDissolving(true);
+  }, [onDissolveStart]);
+
   const finishIntro = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
-    markBrandIntroSeen();
     clearScheduledTimers();
+    if (!dissolveStartedRef.current) {
+      dissolveStartedRef.current = true;
+      onDissolveStart?.();
+    }
     onComplete();
-  }, [clearScheduledTimers, onComplete]);
+  }, [clearScheduledTimers, onComplete, onDissolveStart]);
 
   const handleSkip = useCallback(() => {
     if (!canSkip || completedRef.current) return;
     clearScheduledTimers();
-    markBrandIntroSeen();
 
     if (prefersReducedMotion) {
+      if (!dissolveStartedRef.current) {
+        dissolveStartedRef.current = true;
+        onDissolveStart?.();
+      }
       setReducedFadeOut(true);
       const t = window.setTimeout(
         finishIntro,
@@ -107,13 +111,25 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
 
     setIsSkipping(true);
     setCenterFadeOut(true);
-    setCurtainOpen(true);
-    const t = window.setTimeout(
-      finishIntro,
-      TUNING.skipCurtainDurationSec * 1000
+
+    // Wait for the center brand lockup to fade to 0 before dissolving the maroon curtain
+    const dissolveTimer = window.setTimeout(
+      triggerDissolve,
+      TUNING.skipCenterFadeSec * 1000
     );
-    timersRef.current.push(t);
-  }, [canSkip, clearScheduledTimers, finishIntro, prefersReducedMotion]);
+    const doneTimer = window.setTimeout(
+      finishIntro,
+      (TUNING.skipCenterFadeSec + TUNING.skipCurtainDurationSec) * 1000
+    );
+    timersRef.current.push(dissolveTimer, doneTimer);
+  }, [
+    canSkip,
+    clearScheduledTimers,
+    finishIntro,
+    onDissolveStart,
+    prefersReducedMotion,
+    triggerDissolve,
+  ]);
 
   // Lock body & html scrolling cleanly during the intro and always restore on unmount
   useEffect(() => {
@@ -128,11 +144,21 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
     };
   }, []);
 
-  // Deterministic timeline orchestration
+  // Strict no-overlap timeline:
+  // 0.0s–1.8s: opaque curtain holds at opacity 1 while logo reveals
+  // 1.8s–2.22s: center lockup fades completely out (opacity 1 -> 0) BEFORE curtain dissolves
+  // 2.25s–3.15s: opaque curtain dissolves smoothly (opacity 1 -> 0) synced with Hero video start
+  // 3.18s: unmount cleanly
   useEffect(() => {
     if (prefersReducedMotion) {
-      const skipTimer = window.setTimeout(() => setCanSkip(true), 150);
-      const fadeTimer = window.setTimeout(() => setReducedFadeOut(true), 220);
+      const skipTimer = window.setTimeout(() => setCanSkip(true), 120);
+      const fadeTimer = window.setTimeout(() => {
+        if (!dissolveStartedRef.current) {
+          dissolveStartedRef.current = true;
+          onDissolveStart?.();
+        }
+        setReducedFadeOut(true);
+      }, 220);
       const doneTimer = window.setTimeout(
         finishIntro,
         (0.22 + TUNING.reducedMotionFadeSec) * 1000
@@ -149,18 +175,24 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
       () => setCenterFadeOut(true),
       TUNING.centerpieceFadeOut.delaySec * 1000
     );
-    const curtainTimer = window.setTimeout(
-      () => setCurtainOpen(true),
-      TUNING.curtainPart.delaySec * 1000
+    const dissolveTimer = window.setTimeout(
+      triggerDissolve,
+      TUNING.curtainDissolve.delaySec * 1000
     );
     const doneTimer = window.setTimeout(
       finishIntro,
       TUNING.completeDelaySec * 1000
     );
 
-    timersRef.current.push(skipTimer, centerTimer, curtainTimer, doneTimer);
+    timersRef.current.push(skipTimer, centerTimer, dissolveTimer, doneTimer);
     return clearScheduledTimers;
-  }, [clearScheduledTimers, finishIntro, prefersReducedMotion]);
+  }, [
+    clearScheduledTimers,
+    finishIntro,
+    onDissolveStart,
+    prefersReducedMotion,
+    triggerDissolve,
+  ]);
 
   // Global keyboard skip support (Enter, Space, Escape) after 0.8s
   useEffect(() => {
@@ -179,9 +211,13 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
 
   const curtainDuration = isSkipping
     ? TUNING.skipCurtainDurationSec
-    : TUNING.curtainPart.durationSec;
+    : TUNING.curtainDissolve.durationSec;
 
-  const isPartingOrDone = curtainOpen || reducedFadeOut;
+  const centerFadeDuration = isSkipping
+    ? TUNING.skipCenterFadeSec
+    : TUNING.centerpieceFadeOut.durationSec;
+
+  const isDissolvingOrDone = curtainDissolving || reducedFadeOut;
 
   return (
     <motion.div
@@ -195,41 +231,38 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
           ? { opacity: reducedFadeOut ? 0 : 1 }
           : { opacity: 1 }
       }
-      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={{ duration: TUNING.reducedMotionFadeSec }}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden select-none ${
-        isPartingOrDone ? 'pointer-events-none' : ''
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden select-none ${
+        isDissolvingOrDone ? 'pointer-events-none' : ''
       } ${canSkip ? 'cursor-pointer' : 'cursor-default'}`}
     >
-      {/* Left Burgundy/Maroon Vertically Pleated Curtain Panel */}
+      {/* Opaque Burgundy/Maroon Vertically Pleated Curtain Shield (opacity 1 until logo finishes fading out at 2.25s) */}
       <motion.div
         aria-hidden="true"
-        initial={{ x: '0%' }}
-        animate={{ x: !prefersReducedMotion && curtainOpen ? '-100%' : '0%' }}
-        transition={{ duration: curtainDuration, ease: TUNING.curtainPart.ease }}
-        style={{ backgroundImage: PLEATED_CURTAIN_BG, willChange: 'transform' }}
-        className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 bg-[#3E0711]"
-      >
-        <div className="absolute top-0 right-0 bottom-0 w-6 bg-gradient-to-l from-[#180206]/60 to-transparent" />
-      </motion.div>
-
-      {/* Right Burgundy/Maroon Vertically Pleated Curtain Panel */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ x: '0%' }}
-        animate={{ x: !prefersReducedMotion && curtainOpen ? '100%' : '0%' }}
-        transition={{ duration: curtainDuration, ease: TUNING.curtainPart.ease }}
-        style={{ backgroundImage: PLEATED_CURTAIN_BG, willChange: 'transform' }}
-        className="pointer-events-none absolute top-0 right-0 bottom-0 w-1/2 bg-[#3E0711]"
-      >
-        <div className="absolute top-0 bottom-0 left-0 w-6 bg-gradient-to-r from-[#180206]/60 to-transparent" />
-      </motion.div>
-
-      {/* Centered Brand Lockup Only: Emblem + Brand Name + Flanked Tagline */}
-      <motion.div
         initial={{ opacity: 1 }}
-        animate={{ opacity: centerFadeOut || reducedFadeOut ? 0 : 1 }}
-        transition={{ duration: TUNING.centerpieceFadeOut.durationSec }}
+        animate={{ opacity: !prefersReducedMotion && curtainDissolving ? 0 : 1 }}
+        transition={{
+          duration: curtainDuration,
+          ease: TUNING.curtainDissolve.ease,
+        }}
+        style={{ backgroundImage: PLEATED_CURTAIN_BG, willChange: 'opacity' }}
+        className="pointer-events-none absolute inset-0 bg-[#3E0711]"
+      >
+        <div className="absolute inset-y-0 left-1/2 w-12 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#180206]/35 to-transparent" />
+      </motion.div>
+
+      {/* Centered Brand Lockup Only: Emblem + Brand Name + Flanked Tagline (fades to opacity 0 BEFORE curtain dissolves) */}
+      <motion.div
+        initial={{ opacity: 1, y: 0 }}
+        animate={{
+          opacity: centerFadeOut || reducedFadeOut ? 0 : 1,
+          y: centerFadeOut && !prefersReducedMotion ? -6 : 0,
+        }}
+        transition={{
+          duration: centerFadeDuration,
+          ease: TUNING.centerpieceFadeOut.ease,
+        }}
         style={{ willChange: 'opacity, transform' }}
         className="relative z-10 mx-auto flex w-full max-w-[92vw] sm:max-w-lg flex-col items-center px-4 text-center"
       >

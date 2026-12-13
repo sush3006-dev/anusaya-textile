@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 interface HeroBannerProps {
+  introDissolving?: boolean;
   onExploreClick: () => void;
   onWatchDrapeClick: () => void;
 }
@@ -10,6 +11,7 @@ const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 const SHOWROOM_REPLAY_START_SECONDS = 3.5;
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
+  introDissolving = true,
   onExploreClick,
   onWatchDrapeClick,
 }) => {
@@ -95,13 +97,31 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => observer.disconnect();
   }, [shouldReduceMotion, isMobileViewport]);
 
+  // Hold hero curtain video at frame 0 behind the opaque intro, then start playing once intro begins dissolving
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || shouldReduceMotion) return;
+
+    if (!introDissolving) {
+      video.pause();
+      if (video.currentTime > 0.05) {
+        video.currentTime = 0;
+      }
+      return;
+    }
+
+    void video.play().catch(() => {});
+  }, [introDissolving, shouldReduceMotion]);
+
+  const readyToReveal = mediaVisible && introDissolving;
+
   const animateInitial = shouldReduceMotion
     ? { opacity: 0 }
     : { opacity: 0, y: isMobileViewport ? 12 : 16 };
 
   const animateTarget = shouldReduceMotion
-    ? { opacity: mediaVisible ? 1 : 0 }
-    : mediaVisible
+    ? { opacity: readyToReveal ? 1 : 0 }
+    : readyToReveal
       ? { opacity: 1, y: 0 }
       : { opacity: 0, y: isMobileViewport ? 12 : 16 };
 
@@ -109,7 +129,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? { duration: 0.2 }
     : {
         duration: isMobileViewport ? 0.65 : 0.9,
-        delay: isMobileViewport ? 0.15 : 1.8,
+        delay: isMobileViewport ? 0.15 : 0.45,
         ease: LUXURY_EASE,
       };
 
@@ -124,7 +144,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <video
           ref={videoRef}
           src="/videos/hero-showroom.mp4"
-          autoPlay={!shouldReduceMotion}
+          autoPlay={!shouldReduceMotion && introDissolving}
           muted
           playsInline
           loop={isMobileViewport && !shouldReduceMotion}

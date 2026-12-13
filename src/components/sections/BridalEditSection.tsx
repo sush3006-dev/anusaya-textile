@@ -1,11 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import type { MoodSlug } from '../../data/tryTheLookData';
+import { ArrowRight, MapPin, ShoppingBag } from 'lucide-react';
+import { formatINR } from '../../data/mockData';
+import { tryTheLookByMood, type MoodSlug } from '../../data/tryTheLookData';
+import { estimatePincodeDelivery } from '../../context/CartContext';
+import type { CartItem } from '../../types/store';
 import { HeritageOriginTag } from '../ui/HeritageOriginTag';
 
 interface BridalEditSectionProps {
   onTryLook?: (moodSlug: MoodSlug, lookIndex: number) => void;
+  onAddToCart?: (item: CartItem, openDrawer?: boolean) => void;
+  onBuyNow?: (item: CartItem) => void;
 }
 
 export interface BridalCeremonyLook {
@@ -110,15 +115,47 @@ export const BRIDAL_CEREMONY_LOOKS: BridalCeremonyLook[] = [
 
 export const BridalEditSection: React.FC<BridalEditSectionProps> = ({
   onTryLook,
+  onAddToCart,
+  onBuyNow,
 }) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeIndex, setActiveIndex] = useState<number>(3); // Start on Wedding Muhurat or let user explore all 5
   const [sheenTick, setSheenTick] = useState<number>(0);
   const [expandedNote, setExpandedNote] = useState<boolean>(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [pinInput, setPinInput] = useState('');
+  const [pinCheckResult, setPinCheckResult] = useState<{
+    valid: boolean;
+    message: string;
+  } | null>(null);
 
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeLook = BRIDAL_CEREMONY_LOOKS[activeIndex] ?? BRIDAL_CEREMONY_LOOKS[0];
+  const bridalMoodLook = tryTheLookByMood['bridal-edit']?.[activeLook.lookIndex];
+  const activeSareePrice = bridalMoodLook?.hotspots[0]?.price ?? 48500;
+
+  const buildBridalCartItem = (): CartItem => ({
+    id: `bridal-ceremony-${activeLook.id}`,
+    catalogId: 'kanjivaram-devayani-maroon',
+    name: activeLook.title,
+    sku: `AT-BRD-0${activeLook.lookIndex + 1}`,
+    weaveType: bridalMoodLook?.weaveType ?? activeLook.ceremony,
+    shadeName: activeLook.ceremony,
+    priceINR: activeSareePrice,
+    quantity: 1,
+    image: activeLook.image,
+    imageFilterClass: '!object-contain bg-[#F5E9DC] p-1',
+    fallbackGradient: activeLook.fallbackGradient,
+  });
+
+  const handlePinCheck = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = estimatePincodeDelivery(pinInput);
+    setPinCheckResult({
+      valid: res.valid,
+      message: res.valid ? `${res.etaText} · ${res.cityHint}` : res.dispatchNote,
+    });
+  };
 
   const handleSelectLook = useCallback(
     (idx: number) => {
@@ -422,25 +459,87 @@ export const BridalEditSection: React.FC<BridalEditSectionProps> = ({
                   {expandedNote ? 'Read less' : 'Read more'}
                 </button>
 
-                <div className="mt-6 border-t border-b border-[#C9963B]/25 py-3.5">
-                  <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#9A702C]">
-                    Craft &amp; Trousseau Finish
-                  </p>
-                  <p className="mt-1 font-sans text-[13.5px] text-[#3E0711]">
-                    {activeLook.craftDetail}
-                  </p>
+                <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-b border-[#C9963B]/25 py-3.5">
+                  <div>
+                    <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#9A702C]">
+                      Craft &amp; Trousseau Finish
+                    </p>
+                    <p className="mt-1 font-sans text-[13.5px] text-[#3E0711]">
+                      {activeLook.craftDetail}
+                    </p>
+                  </div>
+                  <span className="tabular-price shrink-0 font-serif text-2xl font-semibold text-[#3E0711]">
+                    {formatINR(activeSareePrice)}
+                  </span>
                 </div>
 
-                <div className="mt-6 md:mt-7">
+                {/* 6-Digit Indian Pincode Quick Check */}
+                <form
+                  onSubmit={handlePinCheck}
+                  className="mt-4 flex flex-wrap items-center gap-2"
+                >
+                  <div className="relative flex-1 min-w-[180px]">
+                    <MapPin className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#C9963B]" />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) =>
+                        setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder="Enter 6-digit PIN (e.g. 411001)"
+                      aria-label="Check delivery pincode for bridal saree"
+                      className="tabular-price min-h-[44px] w-full rounded-full border border-[#C9963B]/55 bg-[#FFFDF9] py-2 pr-3 pl-8 font-sans text-xs text-[#2B080E] placeholder:text-[#7A6356] focus:border-[#3E0711] focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="min-h-[44px] rounded-full border border-[#C9963B]/65 bg-[#FFFDF9] px-4 font-sans text-xs font-semibold text-[#3E0711] hover:bg-[#F5E9DC] cursor-pointer"
+                  >
+                    Check Delivery
+                  </button>
+                </form>
+
+                {pinCheckResult && (
+                  <p
+                    className={`mt-1.5 font-sans text-xs font-medium ${
+                      pinCheckResult.valid ? 'text-[#166534]' : 'text-[#8F1922]'
+                    }`}
+                  >
+                    {pinCheckResult.message}
+                  </p>
+                )}
+
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => onAddToCart?.(buildBridalCartItem(), true)}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-[#3E0711] bg-transparent px-6 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#3E0711] transition-colors hover:bg-[#F5E9DC] cursor-pointer"
+                  >
+                    <ShoppingBag className="h-4 w-4" />
+                    <span>Add to Bag</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onBuyNow?.(buildBridalCartItem())}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#3E0711] px-6 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#F9F1E9] shadow-[0_12px_28px_-10px_rgba(62,7,17,0.45)] transition-colors hover:bg-[#2B080E] cursor-pointer"
+                  >
+                    <span>Buy Now · {formatINR(activeSareePrice)}</span>
+                  </button>
+                </div>
+
+                <div className="mt-3">
                   <button
                     type="button"
                     onClick={handleExploreLook}
-                    className="group inline-flex w-full md:w-auto min-h-[48px] items-center justify-center gap-3 rounded-full border border-[#E4B765]/75 bg-[#3E0711] px-7 py-3.5 font-sans text-[12px] font-medium uppercase tracking-[0.18em] text-[#F9F1E9] shadow-[0_12px_28px_-10px_rgba(62,7,17,0.45)] transition-all duration-300 hover:bg-[#2B080E] hover:border-[#E4B765] cursor-pointer"
+                    className="group inline-flex min-h-[44px] items-center gap-2 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#3E0711] underline decoration-[#C9963B] underline-offset-4 hover:opacity-80 cursor-pointer"
                   >
                     <span>Explore in Try the Look</span>
                     <ArrowRight
                       aria-hidden="true"
-                      className="h-4 w-4 text-[#E4B765] transition-transform duration-300 group-hover:translate-x-1"
+                      className="h-3.5 w-3.5 text-[#C9963B] transition-transform duration-300 group-hover:translate-x-1"
                     />
                   </button>
                 </div>

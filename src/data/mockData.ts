@@ -229,7 +229,7 @@ export const catalogSarees: CatalogSaree[] = [
       'Keep away from moisture and metal hangers.',
     ],
     shippingNotes: [
-      'Dispatched insured within 24–48 hours from our Pune & Mumbai ateliers.',
+      'Dispatched insured within 24–48 hours from our Panvel flagship store, Navi Mumbai.',
       'Complimentary Silk Mark authentication card included.',
       '7-day easy exchange on unworn pieces.',
     ],

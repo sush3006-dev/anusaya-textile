@@ -5,6 +5,7 @@ import {
   Headphones,
   Instagram,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   RefreshCw,
@@ -20,6 +21,8 @@ import { SilkImage } from '../ui/SilkImage';
 
 interface ReviewsAndFooterSectionProps {
   onSelectCategory: (category: NavCategory) => void;
+  onOpenOrders?: (tab?: 'my-orders' | 'track') => void;
+  onOpenAdmin?: () => void;
 }
 
 const TRUST_PILLARS = [
@@ -85,6 +88,8 @@ const POLICY_COPY: Record<string, { title: string; body: string[] }> = {
 
 export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = ({
   onSelectCategory,
+  onOpenOrders,
+  onOpenAdmin,
 }) => {
   const [openPolicy, setOpenPolicy] = useState<string | null>(null);
   const [footerLogoFailed, setFooterLogoFailed] = useState(false);
@@ -334,6 +339,17 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
                 Buyer Care
               </h4>
               <ul className="mt-4 flex flex-col gap-2.5 text-[15px] md:text-sm text-[#F9F1E9]/85">
+                {onOpenOrders && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onOpenOrders('track')}
+                      className="inline-flex min-h-[40px] md:min-h-0 items-center transition-colors hover:text-[#E4B765] cursor-pointer"
+                    >
+                      Track Order / My Orders
+                    </button>
+                  </li>
+                )}
                 <li>
                   <button
                     type="button"
@@ -372,6 +388,10 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
                     <span>concierge@anusayatextile.in</span>
                   </a>
                 </li>
+                <li className="inline-flex min-h-[40px] md:min-h-0 items-start gap-2.5 pt-0.5 text-[#F9F1E9]/80">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E4B765]" />
+                  <span>Panvel Flagship Store · Navi Mumbai / Raigad, Maharashtra</span>
+                </li>
               </ul>
             </div>
           </div>
@@ -390,6 +410,15 @@ export const ReviewsAndFooterSection: React.FC<ReviewsAndFooterSectionProps> = (
                   {policyName}
                 </button>
               ))}
+              {onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="inline-flex min-h-[40px] md:min-h-0 items-center text-[#E4B765] transition-colors hover:opacity-80 cursor-pointer"
+                >
+                  Admin Dashboard
+                </button>
+              )}
             </div>
           </div>
         </div>
